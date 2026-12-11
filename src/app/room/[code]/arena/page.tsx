@@ -41,11 +41,21 @@ import { AuctioneerAwardModal } from '@/components/arena/AuctioneerAwardModal';
 import { ShareTeamCodesModal } from '@/components/arena/ShareTeamCodesModal';
 import { TempAuctioneerModal } from '@/components/arena/TempAuctioneerModal';
 import { AuctionCompletionModal } from '@/components/arena/AuctionCompletionModal';
+import { UnsoldShortlistModal } from '@/components/arena/UnsoldShortlistModal';
+import { VideoCallStrip } from '@/components/arena/VideoCallStrip';
 import { FRANCHISES, FRANCHISE_LIST } from '@/data/franchises';
 import { FranchiseCode } from '@/types/auction';
 import { FranchiseLogo } from '@/components/common/FranchiseLogo';
 import { livekitClient, useLiveKitActiveSpeakers } from '@/lib/livekitClient';
-import { getOrderedSetsForPool, normalizeSetCode } from '@/lib/setUtils';
+import { getSocket } from '@/lib/socketClient';
+import {
+  formatSetLabel,
+  getActiveQueuePlayersForRoom,
+  getOrderedSetsForPool,
+  isAcceleratedSet,
+  isUnsoldRoundSet,
+  normalizeSetCode,
+} from '@/lib/setUtils';
 import { getStoredUser } from '@/lib/utils';
 import { isSfxMuted, toggleSfxMuted, getSharedAudioContext } from '@/lib/auctionSounds';
 import { AudioEqualizer } from '@/components/common/AudioEqualizer';
@@ -72,6 +82,7 @@ export default function AuctionArenaPage() {
     endAuction,
     unreadGlobalCount,
     unreadTeamCount,
+    reactions,
   } = useAuctionStore();
 
   // Strict reactive derivation: ONLY roomState.auctioneerId holds Auctioneer powers
@@ -409,7 +420,24 @@ export default function AuctionArenaPage() {
     });
   }, [hasHydratedRoom, room, roomCode, userId, userName, effectiveRole, effectiveFranchise]);
 
-  // Clean disconnect on unmount
+  // Clean disconnect on unmount & immediate room:leave on tab close / unload
+  useEffect(() => {
+    if (typeof window === 'undefined' || !roomCode || !userId) return;
+
+    const handleBeforeUnload = () => {
+      try {
+        const socket = getSocket();
+        socket.emit('room:leave', { roomCode, userId });
+        livekitClient.disconnect();
+      } catch {}
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [roomCode, userId]);
+
   useEffect(() => {
     return () => {
       livekitIdentityRef.current = '';
@@ -447,17 +475,16 @@ export default function AuctionArenaPage() {
   const activePlayer = room?.activePlayer;
   const totalUnread = (unreadGlobalCount || 0) + (unreadTeamCount || 0);
 
-  // Set progression telemetry for the top broadcast bar (respects poolMode)
-  const activePoolPlayers =
-    room?.poolMode === 'SHORTLISTED'
-      ? (room?.allPlayers || []).filter((p) => !!p.isShortlisted)
-      : room?.allPlayers || [];
+  // Set progression telemetry for the top broadcast bar (respects poolMode & unsold round)
+  const activePoolPlayers = getActiveQueuePlayersForRoom(room);
   const orderedSets =
     room?.orderedSets && room.orderedSets.length > 0
       ? room.orderedSets
       : getOrderedSetsForPool(activePoolPlayers);
   const currentSetIdx = Math.max(0, Math.min(room?.currentSetIndex ?? 0, Math.max(0, orderedSets.length - 1)));
   const activeSetInfo = orderedSets[currentSetIdx] || null;
+  const activeSetIsAcc = isAcceleratedSet(activeSetInfo);
+  const activeSetIsUnsoldRound = isUnsoldRoundSet(activeSetInfo);
   const playersInActiveSet = activeSetInfo
     ? activePoolPlayers.filter(
         (p) => normalizeSetCode(p.setCode || p.set) === activeSetInfo.setCode
@@ -473,19 +500,19 @@ export default function AuctionArenaPage() {
   if (!isMounted || !hasHydratedRoom || !room) {
     return (
       <ArenaErrorBoundary roomCode={roomCode}>
-        <div className="h-screen min-h-screen flex flex-col items-center justify-center ipl-stadium-bg text-slate-100 gap-4 px-4 select-none">
-          <div className="w-16 h-16 rounded-full border-4 border-amber-500/20 border-t-amber-400 animate-spin flex items-center justify-center shadow-2xl">
-            <Trophy className="w-7 h-7 text-amber-400 animate-pulse" />
+        <div className="min-h-[100dvh] flex flex-col items-center justify-center ipl-stadium-bg text-[#0B1437] gap-4 px-4 select-none">
+          <div className="w-16 h-16 rounded-full border-4 border-[#DFC98E]/30 border-t-[#C59B38] animate-spin flex items-center justify-center shadow-xl bg-white">
+            <Trophy className="w-7 h-7 text-[#A67C23] animate-pulse" />
           </div>
           <div className="text-center">
-            <div className="ipl-slant inline-block px-4 py-1 ipl-gold-gradient text-slate-950 font-display font-black text-xs uppercase tracking-widest mb-2">
-              TATA IPL 2027 STUDIO
+            <div className="ipl-slant inline-block px-4 py-1 ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-display font-black text-xs uppercase tracking-widest mb-2 shadow-sm">
+              TATA IPL 2027 LIVE AUCTION
             </div>
-            <h2 className="text-xl font-display font-extrabold text-white tracking-wide uppercase">
+            <h2 className="text-xl font-display font-extrabold text-[#0B1437] tracking-wide uppercase">
               Synchronizing Live Room State...
             </h2>
-            <p className="text-xs text-slate-400 mt-1 font-sans">
-              Restoring player on the block, hand-raise sequence, Battlefield contenders & franchise purses.
+            <p className="text-xs text-[#475569] mt-1 font-sans">
+              Connecting to live stage, Battlefield contenders & franchise purses.
             </p>
           </div>
         </div>
@@ -495,320 +522,411 @@ export default function AuctionArenaPage() {
 
   return (
     <ArenaErrorBoundary roomCode={roomCode}>
-      <div className="h-screen max-h-screen min-h-screen overflow-hidden flex flex-col ipl-stadium-bg text-slate-100 select-none">
+      <div className="min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden overflow-x-hidden flex flex-col ipl-stadium-bg text-[#0B1437] select-none">
         {/* 0. PERSISTENCE & FINALIZING OVERLAY (STAGE REMAINS OPEN, NEVER MINIMIZES) */}
       {isConcluding && (
-        <div className="fixed inset-0 z-[100] bg-[#070D26]/95 backdrop-blur-md flex flex-col items-center justify-center gap-4 animate-in fade-in select-none">
-          <div className="w-16 h-16 rounded-full border-4 border-amber-500/20 border-t-amber-400 animate-spin flex items-center justify-center">
-            <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
+        <div className="fixed inset-0 z-[100] bg-white/95 backdrop-blur-md flex flex-col items-center justify-center gap-4 animate-in fade-in select-none">
+          <div className="w-16 h-16 rounded-full border-4 border-[#DFC98E]/30 border-t-[#C59B38] animate-spin flex items-center justify-center bg-white shadow-lg">
+            <Loader2 className="w-8 h-8 text-[#A67C23] animate-spin" />
           </div>
           <div className="text-center px-4">
-            <h2 className="text-xl font-display font-extrabold text-white tracking-wide uppercase">Finalizing & Saving Auction Results...</h2>
-            <p className="text-sm text-slate-300 mt-1 max-w-md font-sans">
+            <h2 className="text-xl font-display font-extrabold text-[#0B1437] tracking-wide uppercase">Finalizing & Saving Auction Results...</h2>
+            <p className="text-sm text-[#475569] mt-1 max-w-md font-sans">
               Persisting completed squad rosters, calculating hammer expenditures & archiving session to Conducted Auctions.
             </p>
           </div>
         </div>
       )}
 
-      {/* 1. TOP TV SCOREBUG BROADCAST BAR (h-14) */}
-      <header className="h-14 border-b border-amber-500/30 bg-[#091136]/95 backdrop-blur-xl px-3 sm:px-4 flex items-center justify-between shrink-0 z-40 shadow-xl relative">
-        {/* Subtle Championship Gold Edge Glow */}
-        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-transparent via-amber-400/50 to-transparent pointer-events-none" />
+      {/* 1. TOP TV SCOREBUG BROADCAST BAR (Sticky 2-Row Clean Mobile Layout, Single Row md+) */}
+      <header className="sticky top-0 z-40 w-full md:h-14 border-b border-slate-200 bg-white/95 backdrop-blur-md text-[#0B1437] px-2 sm:px-4 py-1.5 md:py-0 flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-2 shrink-0 shadow-sm">
+        <div className="absolute inset-x-0 bottom-0 h-[2px] ipl-gold-line pointer-events-none" />
 
-        {/* Left: TATA IPL 2027 Crest Badge, Room Code Pill, Current Set */}
-        <div className="flex items-center gap-2 sm:gap-3 overflow-hidden">
-          {/* TATA IPL 2027 Broadcast Crest Badge */}
-          <div className="ipl-slant flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 text-slate-950 font-display font-black text-xs sm:text-sm tracking-wider uppercase shadow-md shrink-0">
-            <Trophy className="w-3.5 h-3.5" />
-            <span>TATA IPL 2027</span>
-          </div>
+        {/* ROW 1 (Mobile: flex justify-between px-0.5 py-0.5) / FULL BAR (md+) */}
+        <div className="flex items-center justify-between gap-1 w-full min-w-0">
+          {/* Left: Brand + Room Code (+ Desktop Set Pill) */}
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            <div className="ipl-slant flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-display font-black text-[11px] sm:text-sm tracking-wider uppercase shadow-sm shrink-0">
+              <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+              <span className="hidden sm:inline">TATA IPL 2027</span>
+              <span className="sm:hidden">IPL 27</span>
+            </div>
 
-          {/* Room Code Pill */}
-          <div className="flex items-center gap-1.5 shrink-0 bg-[#050922] px-2.5 py-1 rounded-lg border border-amber-500/30 shadow-inner">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="font-mono text-xs font-black text-amber-300 tracking-wider">
-              {roomCode}
-            </span>
-          </div>
+            <div className="flex items-center gap-1 shrink-0 bg-white px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg border border-[#DFC98E] shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C59B38] animate-pulse" />
+              <span className="font-mono text-[10px] sm:text-xs font-black text-[#8A6518] tracking-wider">
+                {roomCode}
+              </span>
+            </div>
 
-          {/* Current Set Progression Pill */}
-          <div className="hidden sm:flex items-center gap-1.5 bg-[#050922] border border-amber-500/30 px-2.5 py-1 rounded-lg text-xs font-display shrink-0 shadow-sm">
-            {activeSetInfo ? (
-              effectiveAuctionPhase === 'PRE_START' ? (
-                <>
-                  <span className="text-slate-400 uppercase tracking-wider text-[11px] font-bold">UP FIRST:</span>
-                  <strong className="text-amber-400 tracking-wide uppercase font-extrabold">
-                    SET {currentSetIdx + 1}/{orderedSets.length}: {activeSetInfo.setCode}
-                  </strong>
-                </>
-              ) : effectiveAuctionPhase === 'SET_COMPLETE' ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <strong className="text-emerald-300 tracking-wide uppercase font-extrabold">
-                    SET {currentSetIdx + 1}/{orderedSets.length}: {activeSetInfo.setCode} • COMPLETE
-                  </strong>
-                </>
-              ) : effectiveAuctionPhase === 'AUCTION_COMPLETE' || room?.phase === 'COMPLETED' ? (
-                <strong className="text-amber-400 tracking-wide uppercase font-extrabold">
-                  ALL {orderedSets.length} SETS COMPLETE
-                </strong>
-              ) : (
-                <>
-                  <strong className="text-amber-400 tracking-wide uppercase font-extrabold">
-                    SET {currentSetIdx + 1}/{orderedSets.length}: {activeSetInfo.setCode}
-                  </strong>
-                  <span className="text-slate-500 font-bold">•</span>
-                  <span className="text-emerald-300 font-bold uppercase tabular-nums">
-                    {activeSetRemaining} OF {activeSetTotal} REMAINING
-                  </span>
-                </>
-              )
-            ) : (
-              <>
-                <span className="text-slate-400 uppercase tracking-wider text-[11px] font-bold">STAGE:</span>
-                <strong className="text-amber-400 tracking-wide uppercase font-extrabold">ON DECK</strong>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Center: Live Speaker Pill OR TV Angled Lower-Third Sports Ticker */}
-        <div className="flex items-center mx-2 sm:mx-3 flex-1 max-w-md lg:max-w-lg overflow-hidden justify-center md:justify-start">
-          {activeSpeakerData ? (
-            <div className="ipl-slant w-full bg-[#05172A]/95 border-2 border-emerald-400 px-3 py-1 flex items-center justify-between gap-2 text-xs shadow-[0_0_18px_rgba(52,211,153,0.45)] transition-all duration-300 animate-in fade-in">
-              <div className="flex items-center gap-2 truncate">
-                {activeSpeakerData.isAuctioneer ? (
-                  <span className="bg-amber-400 text-slate-950 font-display font-black text-[10px] px-1.5 py-0.2 rounded uppercase tracking-wider flex items-center gap-1 shadow shrink-0">
-                    <Gavel className="w-2.5 h-2.5" />
-                    AUCTIONEER
-                  </span>
-                ) : activeSpeakerData.franchiseCode ? (
-                  <div className="flex items-center gap-1 bg-slate-900 px-1.5 py-0.2 rounded border border-white/10 shrink-0">
-                    <FranchiseLogo code={activeSpeakerData.franchiseCode} size="xs" />
-                    <span className="font-display font-black text-xs text-white uppercase tracking-wider">
-                      {activeSpeakerData.franchiseCode}
+            {/* Desktop Set Pill (Hidden < md because Mobile uses clean Row 2 lower-third strip) */}
+            <div className="hidden md:flex items-center gap-1 bg-slate-100 text-[#0B1437] border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-display shrink-0 shadow-sm max-w-[360px] truncate">
+              {activeSetInfo ? (
+                effectiveAuctionPhase === 'PRE_START' ? (
+                  <>
+                    <span className="text-[#8A6518] uppercase tracking-wider text-[11px] font-bold shrink-0">
+                      UP FIRST:
                     </span>
-                  </div>
+                    <strong className="tracking-wide uppercase font-black truncate">
+                      SET {currentSetIdx + 1}/{orderedSets.length}: {activeSetInfo.setCode}
+                    </strong>
+                  </>
+                ) : effectiveAuctionPhase === 'SET_COMPLETE' ? (
+                  <>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                    <strong className="text-emerald-700 tracking-wide uppercase font-black truncate">
+                      {activeSetIsAcc ? 'ACCELERATED • ' : ''}SET {currentSetIdx + 1}/{orderedSets.length}: {activeSetInfo.setCode} • DONE
+                    </strong>
+                  </>
+                ) : effectiveAuctionPhase === 'MAIN_AUCTION_COMPLETE' ? (
+                  <strong className="text-[#8A6518] tracking-wide uppercase font-black truncate">
+                    MAIN SETS COMPLETE • UNSOLD DECISION
+                  </strong>
+                ) : effectiveAuctionPhase === 'UNSOLD_SHORTLIST' ? (
+                  <strong className="text-[#8A6518] tracking-wide uppercase font-black truncate">
+                    UNSOLD ROUND • SHORTLISTING
+                  </strong>
+                ) : effectiveAuctionPhase === 'AUCTION_COMPLETE' || room?.phase === 'COMPLETED' ? (
+                  <strong className="tracking-wide uppercase font-black truncate">
+                    AUCTION COMPLETE
+                  </strong>
+                ) : activeSetIsUnsoldRound ? (
+                  <>
+                    <span className="px-1.5 py-0.2 rounded ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-black text-[10px] shrink-0">
+                      UNSOLD
+                    </span>
+                    <strong className="tracking-wide uppercase font-black truncate">
+                      UNSOLD-ACC
+                    </strong>
+                    <span className="text-slate-400 font-bold shrink-0">•</span>
+                    <span className="text-emerald-700 font-black uppercase tabular-nums shrink-0">
+                      {activeSetRemaining}/{activeSetTotal} LEFT
+                    </span>
+                  </>
+                ) : activeSetIsAcc ? (
+                  <>
+                    <span className="px-1.5 py-0.2 rounded ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-black text-[10px] shrink-0">
+                      ACCELERATED
+                    </span>
+                    <strong className="tracking-wide uppercase font-black truncate">
+                      SET {currentSetIdx + 1}/{orderedSets.length}: {activeSetInfo.setCode} ({formatSetLabel(activeSetInfo.setCode).toUpperCase()})
+                    </strong>
+                    <span className="text-slate-400 font-bold shrink-0">•</span>
+                    <span className="text-emerald-700 font-black uppercase tabular-nums shrink-0">
+                      {activeSetRemaining}/{activeSetTotal} LEFT
+                    </span>
+                  </>
                 ) : (
-                  <span className="bg-slate-800 text-slate-300 font-display font-bold text-[10px] px-1.5 py-0.2 rounded uppercase shrink-0">
-                    {activeSpeakerData.badge}
-                  </span>
-                )}
+                  <>
+                    <strong className="tracking-wide uppercase font-black truncate">
+                      SET {currentSetIdx + 1}/{orderedSets.length}: {activeSetInfo.setCode}
+                    </strong>
+                    <span className="text-slate-400 font-bold shrink-0">•</span>
+                    <span className="text-emerald-700 font-black uppercase tabular-nums shrink-0">
+                      {activeSetRemaining}/{activeSetTotal} LEFT
+                    </span>
+                  </>
+                )
+              ) : (
+                <strong className="tracking-wide uppercase font-black">ON DECK</strong>
+              )}
+            </div>
+          </div>
 
-                <span className="text-slate-400 font-bold">•</span>
+          {/* Center: Live Speaker Pill OR TV Ticker (Desktop md+) */}
+          <div className="hidden md:flex items-center mx-2 flex-1 max-w-md lg:max-w-lg overflow-hidden justify-start">
+            {activeSpeakerData ? (
+              <div className="ipl-slant w-full bg-emerald-50 border-2 border-emerald-500 px-3 py-1 flex items-center justify-between gap-2 text-xs shadow-sm transition-all duration-300 animate-in fade-in">
+                <div className="flex items-center gap-2 truncate">
+                  {activeSpeakerData.isAuctioneer ? (
+                    <span className="ipl-gold-gradient text-[#0B1437] font-display font-black text-[10px] px-1.5 py-0.2 rounded uppercase tracking-wider flex items-center gap-1 shadow-sm shrink-0">
+                      <Gavel className="w-2.5 h-2.5" />
+                      AUCTIONEER
+                    </span>
+                  ) : activeSpeakerData.franchiseCode ? (
+                    <div className="flex items-center gap-1 bg-white px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
+                      <FranchiseLogo code={activeSpeakerData.franchiseCode} size="xs" />
+                      <span className="font-display font-black text-xs text-[#0B1437] uppercase tracking-wider">
+                        {activeSpeakerData.franchiseCode}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="bg-slate-200 text-[#0B1437] font-display font-bold text-[10px] px-1.5 py-0.2 rounded uppercase shrink-0">
+                      {activeSpeakerData.badge}
+                    </span>
+                  )}
 
-                <span className="font-display font-bold text-xs text-white truncate flex items-center gap-1">
-                  <span>{activeSpeakerData.name}</span>
-                  {activeSpeakerData.extraCount && activeSpeakerData.extraCount > 0 ? (
-                    <span className="text-slate-400 font-normal">+{activeSpeakerData.extraCount}</span>
-                  ) : null}
-                  <span className="text-emerald-400 font-sans font-normal text-[11px] lowercase opacity-95">
-                    speaking
+                  <span className="text-slate-400 font-bold">•</span>
+
+                  <span className="font-display font-bold text-xs text-[#0B1437] truncate flex items-center gap-1">
+                    <span>{activeSpeakerData.name}</span>
+                    {activeSpeakerData.extraCount && activeSpeakerData.extraCount > 0 ? (
+                      <span className="text-[#475569] font-normal">+{activeSpeakerData.extraCount}</span>
+                    ) : null}
+                    <span className="text-emerald-700 font-sans font-semibold text-[11px] lowercase">
+                      speaking
+                    </span>
                   </span>
+                </div>
+
+                <AudioEqualizer />
+              </div>
+            ) : (
+              <div className="ipl-slant w-full bg-slate-100 border border-slate-200 px-4 py-1 flex items-center gap-2 text-xs shadow-inner transition-all duration-300">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-ping" />
+                <span className="font-display font-black text-[#8A6518] uppercase tracking-widest text-[11px] shrink-0">
+                  LIVE:
+                </span>
+                <span className="text-[#0B1437] font-sans font-medium truncate text-xs">
+                  {room?.lastActionMessage || 'TATA IPL 2027 LIVE AUCTION'}
                 </span>
               </div>
-
-              {/* Animated 3-bar green waveform equalizer */}
-              <AudioEqualizer />
-            </div>
-          ) : (
-            <div className="hidden md:flex ipl-slant w-full bg-[#050922]/90 border border-amber-500/30 px-4 py-1 items-center gap-2 text-xs shadow-inner transition-all duration-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-ping" />
-              <span className="font-display font-black text-amber-400 uppercase tracking-widest text-[11px] shrink-0">
-                LATEST:
-              </span>
-              <span className="text-slate-200 font-sans truncate text-xs">
-                {room?.lastActionMessage || 'LIVE STAGE ACTIVE • READY FOR FRANCHISE BIDS'}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Right: Controls & Identity */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Share Team PINs & Direct Links (Strictly Auctioneer only) */}
-          {isAuctioneer && (
-            <button
-              data-tour="team-pins-btn"
-              onClick={() => setIsShareCodesOpen(true)}
-              className="ipl-slant flex items-center gap-1.5 px-3 py-1 text-xs font-display font-black ipl-gold-gradient text-slate-950 shadow-md transition transform hover:brightness-110 cursor-pointer uppercase tracking-wider"
-              title="Share Franchise Access PINs & Direct Invite Links"
-            >
-              <Key className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Team PINs</span>
-            </button>
-          )}
-
-          {/* Transfer Role & Deputy Auctioneer (Strictly Auctioneer only) */}
-          {isAuctioneer && (
-            <button
-              data-tour="transfer-role-btn"
-              onClick={() => setIsTempAuctioneerOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-display font-bold bg-[#070D26] hover:bg-[#0E1A4A] text-amber-300 border border-amber-500/30 transition cursor-pointer uppercase tracking-wider"
-              title="Transfer Auctioneer Role or Appoint Standby Deputy"
-            >
-              <Gavel className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden lg:inline">Transfer Role</span>
-              {room?.tempAuctioneerId && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              )}
-            </button>
-          )}
-
-          {/* Hand Raise Notice for Auctioneer in Top Bar */}
-          {isAuctioneer && (room?.handRaiseQueue?.length || 0) > 0 && (
-            <div className="flex items-center gap-1 bg-amber-400 text-slate-950 font-display font-black text-xs px-2.5 py-0.5 rounded-md animate-bounce shadow">
-              <span>✋</span>
-              <span>{room.handRaiseQueue.length} Queued</span>
-            </div>
-          )}
-
-          {/* Auction Pool Drawer Toggle Button (Visible to Auctioneer, Teams & Spectators) */}
-          <button
-            type="button"
-            onClick={() => setIsPoolDrawerOpen(!isPoolDrawerOpen)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-display font-bold transition border cursor-pointer uppercase tracking-wider ${
-              isPoolDrawerOpen
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-lg'
-                : 'bg-[#050922] hover:bg-[#0D1847] text-amber-300 border-amber-500/30'
-            }`}
-            title="View Auction Pool organized by Set & Shortlist stars"
-          >
-            <Layers className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Auction Pool</span>
-            {(room?.allPlayers?.filter((p) => !!p.isShortlisted).length || 0) > 0 && (
-              <span className="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black text-[10px] leading-tight">
-                ★{room?.allPlayers?.filter((p) => !!p.isShortlisted).length}
-              </span>
             )}
-          </button>
-
-          {/* Teams & Purses Drawer Toggle Button */}
-          <button
-            data-tour="teams-drawer-btn"
-            onClick={() => setIsTeamsDrawerOpen(!isTeamsDrawerOpen)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-display font-bold transition border cursor-pointer uppercase tracking-wider ${
-              isTeamsDrawerOpen
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-lg'
-                : 'bg-[#050922] hover:bg-[#0D1847] text-slate-300 border-white/10'
-            }`}
-            title="Open Franchise Purses & Squads Drawer"
-          >
-            <Shield className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Squads</span>
-          </button>
-
-          {/* User Identity Pill */}
-          <div
-            className="hidden sm:flex items-center gap-1.5 bg-[#050922] border border-white/10 px-2.5 py-1 rounded-lg text-xs"
-            suppressHydrationWarning
-          >
-            {franchise ? (
-              <FranchiseLogo code={franchise.code} size="xs" />
-            ) : (
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            )}
-            <span className="font-bold text-slate-200" suppressHydrationWarning>
-              {isMounted ? userName || 'Connecting...' : 'Connecting...'}
-            </span>
-            <span className="text-amber-400 font-display font-bold uppercase text-[10px]" suppressHydrationWarning>
-              ({isMounted ? (isAuctioneer ? 'AUCTIONEER' : franchise ? franchise.code : role) : 'SPECTATOR'})
-            </span>
           </div>
 
-          {/* Audio SFX Mute/Unmute Toggle */}
-          <button
-            type="button"
-            onClick={() => {
-              const next = toggleSfxMuted();
-              setSfxMutedState(next);
-            }}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-display font-bold border transition cursor-pointer uppercase tracking-wider ${
-              sfxMuted
-                ? 'bg-slate-900/80 text-slate-400 border-slate-700 hover:bg-slate-800'
-                : 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30 shadow'
-            }`}
-            title={sfxMuted ? 'Auction SFX Muted (Click to Unmute)' : 'Auction SFX Active (Click to Mute)'}
-          >
-            {sfxMuted ? (
-              <VolumeX className="w-3.5 h-3.5 text-slate-400" />
-            ) : (
-              <Volume2 className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+          {/* Right: Compact w-7 h-7 Mobile Icons Fitting Inside 360px Without Clipping */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {isAuctioneer && (
+              <button
+                data-tour="team-pins-btn"
+                onClick={() => setIsShareCodesOpen(true)}
+                className="w-7 h-7 sm:w-9 sm:h-9 md:w-auto md:h-9 md:ipl-slant flex items-center justify-center gap-1.5 md:px-3 rounded-lg md:rounded-none text-xs font-display font-black ipl-gold-gradient border border-[#C59B38] text-[#0B1437] shadow-sm transition hover:brightness-105 cursor-pointer uppercase tracking-wider shrink-0"
+                title="Share Franchise Access PINs & Direct Invite Links"
+              >
+                <Key className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Team PINs</span>
+              </button>
             )}
-            <span className="hidden md:inline">{sfxMuted ? 'SFX OFF' : 'SFX'}</span>
-          </button>
 
-          {/* Interactive Guided Arena Tour Replay Button */}
-          <button
-            type="button"
-            onClick={() => setIsTourOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-display font-bold bg-[#050922] hover:bg-[#0E1A4A] text-amber-300 border border-amber-500/30 transition cursor-pointer uppercase tracking-wider shadow"
-            title="Replay Interactive Guided Arena Tour"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden lg:inline">Tour</span>
-          </button>
+            {isAuctioneer && (
+              <button
+                data-tour="transfer-role-btn"
+                onClick={() => setIsTempAuctioneerOpen(true)}
+                className="hidden sm:flex items-center gap-1.5 w-9 h-9 md:w-auto md:px-2.5 justify-center rounded-lg text-xs font-display font-bold bg-slate-100 hover:bg-slate-200 text-[#0B1437] border border-slate-200 transition cursor-pointer uppercase tracking-wider shrink-0"
+                title="Transfer Auctioneer Role or Appoint Standby Deputy"
+              >
+                <Gavel className="w-3.5 h-3.5 text-[#A67C23]" />
+                <span className="hidden lg:inline">Transfer Role</span>
+                {room?.tempAuctioneerId && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                )}
+              </button>
+            )}
 
-          {/* Leave Auction Button (All participants) */}
-          <button
-            type="button"
-            onClick={(e) => handleLeaveAuction(e)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-display font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800 transition cursor-pointer uppercase tracking-wider"
-            title="Leave this auction room and return to dashboard"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Leave</span>
-          </button>
+            {isAuctioneer && (room?.handRaiseQueue?.length || 0) > 0 && (
+              <div className="hidden xl:flex items-center gap-1 ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-display font-black text-xs px-2.5 py-0.5 rounded-md animate-bounce shadow-sm shrink-0">
+                <span>✋</span>
+                <span>{room.handRaiseQueue.length} Queued</span>
+              </div>
+            )}
 
-          {/* Conclude Auction Button (Strictly Auctioneer only, opens confirmation modal) */}
-          {isAuctioneer && (
+            {/* Pool Drawer Button */}
             <button
               type="button"
-              onClick={() => setIsEndConfirmOpen(true)}
-              disabled={isConcluding}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-950/90 hover:bg-rose-900 text-rose-300 border border-rose-700 transition cursor-pointer font-display font-black text-xs shadow disabled:opacity-50 uppercase tracking-wider"
-              title="Conclude live auction and save final squads to PostgreSQL"
+              onClick={() => setIsPoolDrawerOpen(!isPoolDrawerOpen)}
+              className={`w-7 h-7 sm:w-9 sm:h-9 md:w-auto md:h-9 flex items-center justify-center gap-1.5 md:px-3 rounded-lg text-xs font-display font-bold transition border cursor-pointer uppercase tracking-wider shrink-0 ${
+                isPoolDrawerOpen
+                  ? 'bg-[#FAF7EF] text-[#8A6518] border-[#C59B38] shadow-sm'
+                  : 'bg-slate-100 hover:bg-slate-200 text-[#0B1437] border-slate-200'
+              }`}
+              title="Auction Pool"
             >
-              {isConcluding ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-400" />
-                  <span className="inline">Finalizing...</span>
-                </>
-              ) : (
-                <>
-                  <PowerOff className="w-3.5 h-3.5 text-rose-400" />
-                  <span className="hidden sm:inline">End Auction</span>
-                </>
+              <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A67C23]" />
+              <span className="hidden md:inline">Auction Pool</span>
+              {(room?.allPlayers?.filter((p) => !!p.isShortlisted).length || 0) > 0 && (
+                <span className="hidden lg:inline px-1.5 py-0.2 rounded ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-black text-[10px] leading-tight">
+                  ★{room?.allPlayers?.filter((p) => !!p.isShortlisted).length}
+                </span>
               )}
             </button>
-          )}
+
+            {/* Teams & Squads Drawer Button */}
+            <button
+              data-tour="teams-drawer-btn"
+              onClick={() => setIsTeamsDrawerOpen(!isTeamsDrawerOpen)}
+              className={`w-7 h-7 sm:w-9 sm:h-9 md:w-auto md:h-9 flex items-center justify-center gap-1.5 md:px-3 rounded-lg text-xs font-display font-bold transition border cursor-pointer uppercase tracking-wider shrink-0 ${
+                isTeamsDrawerOpen
+                  ? 'bg-[#FAF7EF] text-[#8A6518] border-[#C59B38] shadow-sm'
+                  : 'bg-slate-100 hover:bg-slate-200 text-[#0B1437] border-slate-200'
+              }`}
+              title="Teams & Squads"
+            >
+              <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A67C23]" />
+              <span className="hidden md:inline">Teams</span>
+            </button>
+
+            {/* Mobile Icon-Only Chat Trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                const nextState = !isChatDrawerOpen;
+                setIsChatDrawerOpen(nextState);
+                if (nextState) resetUnreadChat();
+              }}
+              className="md:hidden relative w-7 h-7 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-blue-600 border border-slate-200 cursor-pointer shrink-0"
+              title="Open Live Chat"
+            >
+              <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              {totalUnread > 0 && !isChatDrawerOpen && (
+                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full ipl-gold-gradient border border-[#C59B38] text-[#0B1437] text-[8px] font-black flex items-center justify-center">
+                  {totalUnread}
+                </span>
+              )}
+            </button>
+
+            {/* User Identity Pill */}
+            <div
+              className="hidden lg:flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg text-xs shrink-0"
+              suppressHydrationWarning
+            >
+              {franchise ? (
+                <FranchiseLogo code={franchise.code} size="xs" />
+              ) : (
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              )}
+              <span className="font-bold text-[#0B1437]" suppressHydrationWarning>
+                {isMounted ? userName || 'Connecting...' : 'Connecting...'}
+              </span>
+              <span className="text-[#8A6518] font-display font-bold uppercase text-[10px]" suppressHydrationWarning>
+                ({isMounted ? (isAuctioneer ? 'AUCTIONEER' : franchise ? franchise.code : role) : 'SPECTATOR'})
+              </span>
+            </div>
+
+            {/* Audio SFX Mute/Unmute Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                const next = toggleSfxMuted();
+                setSfxMutedState(next);
+              }}
+              className={`w-7 h-7 sm:w-9 sm:h-9 md:w-auto md:h-9 flex items-center justify-center gap-1.5 md:px-2.5 rounded-lg text-xs font-display font-bold border transition cursor-pointer uppercase tracking-wider shrink-0 ${
+                sfxMuted
+                  ? 'bg-slate-100 text-[#475569] border-slate-200'
+                  : 'bg-[#FAF7EF] text-[#8A6518] border-[#DFC98E] shadow-sm'
+              }`}
+              title={sfxMuted ? 'Auction SFX Muted' : 'Auction SFX Active'}
+            >
+              {sfxMuted ? (
+                <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#475569]" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A67C23] animate-pulse" />
+              )}
+              <span className="hidden lg:inline">{sfxMuted ? 'SFX OFF' : 'SFX'}</span>
+            </button>
+
+            {/* Interactive Guided Arena Tour Replay Button */}
+            <button
+              type="button"
+              onClick={() => setIsTourOpen(true)}
+              className="hidden md:flex items-center gap-1.5 px-2.5 h-9 rounded-lg text-xs font-display font-bold bg-slate-100 hover:bg-slate-200 text-[#0B1437] border border-slate-200 transition cursor-pointer uppercase tracking-wider shadow-sm shrink-0"
+              title="Replay Interactive Guided Arena Tour"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-[#A67C23]" />
+              <span className="hidden lg:inline">Tour</span>
+            </button>
+
+            {/* Leave Auction Button */}
+            <button
+              type="button"
+              onClick={(e) => handleLeaveAuction(e)}
+              className="w-7 h-7 sm:w-9 sm:h-9 md:w-auto md:h-9 flex items-center justify-center gap-1.5 md:px-2.5 rounded-lg text-xs font-display font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer uppercase tracking-wider shrink-0"
+              title="Leave this auction room and return to dashboard"
+            >
+              <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="hidden md:inline">Leave</span>
+            </button>
+
+            {/* Conclude Auction Button (Auctioneer only) */}
+            {isAuctioneer && (
+              <button
+                type="button"
+                onClick={() => setIsEndConfirmOpen(true)}
+                disabled={isConcluding}
+                className="w-7 h-7 sm:w-9 sm:h-9 md:w-auto md:h-9 flex items-center justify-center gap-1.5 md:px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white border border-rose-500 transition cursor-pointer font-display font-black text-xs shadow-sm disabled:opacity-50 uppercase tracking-wider shrink-0"
+                title="Conclude live auction and save final squads"
+              >
+                {isConcluding ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span className="hidden md:inline">Saving...</span>
+                  </>
+                ) : (
+                  <>
+                    <PowerOff className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">End Auction</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* ROW 2 (Mobile < 768px Only): Crisp White/Gold Set & Live Ticker Lower-Third Bar */}
+        <div className="md:hidden w-full flex items-center rounded-lg overflow-hidden bg-slate-100 text-[#0B1437] border border-[#DFC98E] shadow-sm">
+          <div className="ipl-gold-gradient px-2.5 py-1 text-[10px] font-display font-black uppercase tracking-wider shrink-0 whitespace-nowrap text-[#0B1437]">
+            {activeSetInfo
+              ? effectiveAuctionPhase === 'MAIN_AUCTION_COMPLETE'
+                ? 'MAIN SETS COMPLETE'
+                : effectiveAuctionPhase === 'UNSOLD_SHORTLIST'
+                ? 'UNSOLD SHORTLIST'
+                : effectiveAuctionPhase === 'SET_COMPLETE'
+                ? `${activeSetIsAcc ? 'ACC • ' : ''}SET ${currentSetIdx + 1}/${orderedSets.length}: ${activeSetInfo.setCode} • DONE`
+                : effectiveAuctionPhase === 'AUCTION_COMPLETE' || room?.phase === 'COMPLETED'
+                ? `AUCTION COMPLETE`
+                : activeSetIsUnsoldRound
+                ? `UNSOLD-ACC • ${activeSetRemaining} LEFT`
+                : `${activeSetIsAcc ? 'ACC • ' : ''}SET ${currentSetIdx + 1}/${orderedSets.length}: ${activeSetInfo.setCode} • ${activeSetRemaining} LEFT`
+              : 'STAGE ON DECK'}
+          </div>
+
+          <div className="flex-1 min-w-0 px-2 py-1 flex items-center gap-1.5 text-[10px] bg-white">
+            {activeSpeakerData ? (
+              <div className="flex items-center gap-1 truncate text-emerald-700 font-display font-black uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0" />
+                <span className="truncate">
+                  {activeSpeakerData.badge} • {activeSpeakerData.name} speaking
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 truncate w-full">
+                <span className="font-display font-black text-[#8A6518] uppercase shrink-0">LATEST:</span>
+                <span className="text-[#0B1437] truncate font-sans font-semibold">
+                  {room?.lastActionMessage || 'TATA IPL 2027 LIVE AUCTION'}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* 2. MAIN 3-COLUMN ARENA STAGE (100vh Viewport-Fit, No Top Participant Strip) */}
-      <main className="flex-1 min-h-0 relative flex flex-col overflow-hidden px-3 sm:px-5 py-2.5">
+      {/* 2. MAIN ARENA STAGE (Responsive Stacking on Mobile with pb-28 Clearance for Fixed Footer, Viewport-Fit on Desktop lg+) */}
+      <main className="flex-1 min-h-0 relative flex flex-col lg:overflow-hidden px-2 sm:px-5 py-2 pb-28 md:pb-24 lg:pb-2 gap-2">
+        {/* Compact Horizontal Scrollable Video / Speaker Strip on Mobile */}
+        <div className="lg:hidden shrink-0">
+          <VideoCallStrip />
+        </div>
+
         {/* Main Arena Grid: Left Player Stage | Center Battlefield & Hand Queue | Right 10 Franchises */}
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-y-auto lg:overflow-hidden">
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:overflow-hidden">
           {/* LEFT COLUMN: Active Player on the Block */}
-          <div data-tour="stage" className="lg:col-span-5 min-h-[340px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden">
+          <div data-tour="stage" className="lg:col-span-5 lg:min-h-0 lg:h-full flex flex-col">
             <HeroPlayerStage
               onOpenCatalog={() => setIsCatalogOpen(true)}
               onOpenCustomPlayer={() => setIsCustomOpen(true)}
-              onConcludeAuction={() => setIsEndConfirmOpen(true)}
+              onConcludeAuction={() => handleConcludeAuction()}
             />
           </div>
 
           {/* CENTER STAGE: Battlefield (Top 2 Voice Battle) & Hand-Raise Sequence Queue */}
-          <div data-tour="battlefield" className="lg:col-span-3 min-h-[300px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden">
+          <div data-tour="battlefield" className="lg:col-span-3 lg:min-h-0 lg:h-full flex flex-col">
             <BattlefieldPanel
               speakingFranchises={speakingFranchises}
               onOpenAwardModal={() => setIsAwardModalOpen(true)}
             />
           </div>
 
-          {/* RIGHT COLUMN: 10 IPL Franchise Hover Cards Only */}
-          <div data-tour="team-grid" className="lg:col-span-4 min-h-[340px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden">
+          {/* RIGHT COLUMN: 10 IPL Franchise Cards (grid-cols-2 mobile, grid-cols-5 tablet, grid-cols-2 desktop) */}
+          <div data-tour="team-grid" className="lg:col-span-4 lg:min-h-0 lg:h-full flex flex-col">
             <FranchiseGridPanel
               speakingFranchises={speakingFranchises}
               activeSpeakerIds={activeSpeakers}
@@ -828,7 +946,7 @@ export default function AuctionArenaPage() {
         onOpenAwardModal={() => setIsAwardModalOpen(true)}
         onOpenCatalog={() => setIsCatalogOpen(true)}
         onOpenCustomPlayer={() => setIsCustomOpen(true)}
-        onConcludeAuction={() => setIsEndConfirmOpen(true)}
+        onConcludeAuction={() => handleConcludeAuction()}
       />
 
       {/* 4. SLIDE-OVER DRAWERS */}
@@ -886,21 +1004,21 @@ export default function AuctionArenaPage() {
 
       {/* Mid-Auction Franchise Table Selector Modal */}
       {showFranchiseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-2xl bg-slate-900 border border-amber-500/40 rounded-2xl p-6 shadow-2xl flex flex-col gap-4 max-h-[85vh] overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1437]/40 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl flex flex-col gap-4 max-h-[85vh] overflow-hidden text-[#0B1437]">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-lg font-black text-white flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-amber-400" />
+                <h3 className="text-lg font-black text-[#0B1437] flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-[#A67C23]" />
                   Select Your Franchise Table
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Join a franchise table to participate in private team huddles & live floor bidding.
                 </p>
               </div>
               <button
                 onClick={() => setShowFranchiseModal(false)}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#475569]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -920,29 +1038,30 @@ export default function AuctionArenaPage() {
                   <button
                     key={team.code}
                     onClick={() => handleSelectFranchise(team.code)}
-                    className={`p-3 rounded-xl border text-left transition flex items-center justify-between cursor-pointer ${
+                    className={`p-3 rounded-xl border-2 text-left transition flex items-center justify-between cursor-pointer ${
                       isSelected
-                        ? 'border-amber-400 bg-amber-500/10 shadow-md ring-1 ring-amber-400'
-                        : 'border-slate-800 bg-slate-950 hover:bg-slate-800/80'
+                        ? 'bg-[#FAF7EF] shadow-md ring-1 ring-[#DFC98E]'
+                        : 'bg-white hover:bg-slate-50 shadow-sm'
                     }`}
+                    style={{ borderColor: isSelected ? '#C59B38' : team.primaryColor }}
                   >
                     <div className="flex items-center gap-3">
                       <FranchiseLogo code={team.code} size="md" className="shadow" />
                       <div>
-                        <span className="font-bold text-sm text-white block">
+                        <span className="font-bold text-sm text-[#0B1437] block">
                           {team.name}
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-[#475569]">
                           {members.length} member{members.length === 1 ? '' : 's'} online
                         </span>
                       </div>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-xs font-black text-emerald-400 font-mono block">
+                      <span className="text-xs font-black text-emerald-700 font-mono block">
                         ₹{teamState ? ((teamState.remainingPurse || 0) / 100).toFixed(2) : '100.00'} Cr
                       </span>
-                      <span className="text-[10px] text-slate-500">Purse</span>
+                      <span className="text-[10px] text-[#475569]">Purse</span>
                     </div>
                   </button>
                 );
@@ -968,6 +1087,14 @@ export default function AuctionArenaPage() {
         />
       )}
 
+      {/* Post-Auction Unsold Players Shortlist Selector Modal (Auctioneer Only) */}
+      {isAuctioneer && effectiveAuctionPhase === 'UNSOLD_SHORTLIST' && (
+        <UnsoldShortlistModal
+          isOpen={true}
+          onConcludeAuction={() => handleConcludeAuction()}
+        />
+      )}
+
       {/* Floating Real-Time Chat Notification Toast */}
       {chatToast && !isChatDrawerOpen && (
         <div
@@ -976,21 +1103,21 @@ export default function AuctionArenaPage() {
             resetUnreadChat();
             setChatToast(null);
           }}
-          className="fixed bottom-16 right-4 z-50 max-w-xs sm:max-w-sm bg-slate-900/95 border border-amber-500/60 text-slate-100 p-3 rounded-2xl shadow-2xl backdrop-blur-md flex items-start gap-3 cursor-pointer hover:bg-slate-900 animate-slide-in-up transition-all group ring-1 ring-amber-400/20"
+          className="fixed bottom-16 right-4 z-50 max-w-xs sm:max-w-sm bg-white border-2 border-[#DFC98E] text-[#0B1437] p-3 rounded-2xl shadow-2xl backdrop-blur-md flex items-start gap-3 cursor-pointer hover:bg-[#FAF7EF]/50 animate-slide-in-up transition-all group"
         >
-          <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
+          <div className="w-8 h-8 rounded-xl bg-[#FAF7EF] text-[#A67C23] flex items-center justify-center shrink-0 border border-[#DFC98E]">
             <MessageSquare className="w-4 h-4" />
           </div>
           <div className="flex-1 overflow-hidden">
             <div className="flex items-center justify-between gap-1 mb-0.5">
-              <span className="text-xs font-black text-amber-400 truncate">
+              <span className="text-xs font-black text-[#8A6518] truncate">
                 {chatToast.senderName}
               </span>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded uppercase bg-slate-800 text-slate-400 border border-slate-700">
+              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded uppercase bg-slate-100 text-[#475569] border border-slate-200">
                 {chatToast.channel === 'GLOBAL' ? 'Global' : chatToast.channel}
               </span>
             </div>
-            <p className="text-xs text-slate-300 truncate font-medium">
+            <p className="text-xs text-[#0B1437] truncate font-medium">
               {chatToast.text}
             </p>
           </div>
@@ -999,7 +1126,7 @@ export default function AuctionArenaPage() {
               e.stopPropagation();
               setChatToast(null);
             }}
-            className="text-slate-500 hover:text-white text-xs font-bold p-1 cursor-pointer"
+            className="text-slate-400 hover:text-[#0B1437] text-xs font-bold p-1 cursor-pointer"
           >
             ✕
           </button>
@@ -1008,23 +1135,23 @@ export default function AuctionArenaPage() {
 
       {/* Explicit End Auction Confirmation Modal (Auctioneer must click & confirm) */}
       {isAuctioneer && isEndConfirmOpen && (
-        <div className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md bg-[#091136] border-2 border-rose-500/60 rounded-2xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-[#0B1437]/45 backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-md bg-white border-2 border-rose-400 rounded-2xl p-6 shadow-2xl flex flex-col gap-4 text-[#0B1437]">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center shrink-0">
-                <PowerOff className="w-5 h-5 text-rose-400" />
+              <div className="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+                <PowerOff className="w-5 h-5 text-rose-600" />
               </div>
               <div>
-                <h3 className="font-display font-black text-lg text-white uppercase tracking-wide">
+                <h3 className="font-display font-black text-lg text-[#0B1437] uppercase tracking-wide">
                   Confirm End Live Auction?
                 </h3>
-                <p className="text-xs text-slate-300 font-sans">
-                  This action is final for room <strong className="text-amber-300 font-mono">{roomCode}</strong>.
+                <p className="text-xs text-[#475569] font-sans">
+                  This action is final for room <strong className="text-[#8A6518] font-mono">{roomCode}</strong>.
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-300 bg-[#050922] border border-white/10 rounded-xl p-3 leading-relaxed font-sans">
+            <p className="text-xs text-[#475569] bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed font-sans">
               Are you sure you want to conclude the live auction now? All remaining players in the pool will stop and all 10 franchise squads & purses will be permanently locked.
             </p>
 
@@ -1032,7 +1159,7 @@ export default function AuctionArenaPage() {
               <button
                 type="button"
                 onClick={() => setIsEndConfirmOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-display font-bold uppercase tracking-wider border border-white/10 transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B1437] text-xs font-display font-bold uppercase tracking-wider border border-slate-200 transition cursor-pointer"
               >
                 Cancel (Keep Live)
               </button>
@@ -1040,7 +1167,7 @@ export default function AuctionArenaPage() {
                 type="button"
                 onClick={(e) => handleConcludeAuction(e)}
                 disabled={isConcluding}
-                className="ipl-slant px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-display font-black uppercase tracking-wider shadow-lg shadow-rose-600/30 transition cursor-pointer disabled:opacity-50"
+                className="ipl-slant px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-display font-black uppercase tracking-wider shadow-lg shadow-rose-600/20 transition cursor-pointer disabled:opacity-50"
               >
                 {isConcluding ? 'Concluding...' : 'Confirm End Auction'}
               </button>
@@ -1067,6 +1194,31 @@ export default function AuctionArenaPage() {
         onClose={() => setIsTourOpen(false)}
         franchiseCode={franchiseCode}
       />
+
+      {/* 6. FLOATING LIVE BROADCAST EMOJI REACTIONS OVERLAY */}
+      {reactions.length > 0 && (
+        <div className="fixed bottom-24 lg:bottom-20 right-3 sm:right-6 z-40 pointer-events-none flex flex-col-reverse items-end gap-1.5 max-w-[85vw]">
+          {reactions.map((rx) => {
+            const badgeText = rx.franchiseCode
+              ? `${rx.franchiseCode} • ${rx.senderName}`
+              : rx.role === 'AUCTIONEER'
+              ? `GAVEL • ${rx.senderName}`
+              : rx.senderName;
+            return (
+              <div
+                key={rx.id}
+                style={{ '--rx-drift': `${rx.driftPx}px` } as React.CSSProperties}
+                className="animate-float-reaction flex items-center gap-1.5 bg-white/95 border border-[#DFC98E] rounded-full px-3 py-1 shadow-lg backdrop-blur-md"
+              >
+                <span className="text-lg sm:text-xl leading-none">{rx.emoji}</span>
+                <span className="font-display font-bold text-[11px] text-[#0B1437] uppercase tracking-wider truncate max-w-[140px]">
+                  {badgeText}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
     </ArenaErrorBoundary>
   );

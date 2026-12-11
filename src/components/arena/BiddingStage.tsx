@@ -306,9 +306,11 @@ export const BiddingStage: React.FC = () => {
             <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-3 shadow-lg shadow-amber-500/10">
               <Gavel className="w-8 h-8 text-amber-400 animate-pulse" />
             </div>
-            <h2 className="text-xl font-black text-white">Stage Ready for Next Nomination</h2>
-            <p className="text-xs text-slate-400 max-w-md mt-1 leading-relaxed">
-              Live auction is actively running on the server. Nominate players from the pool or draw randomly to bring them to the block.
+            <h2 className="text-xl font-display font-black text-white uppercase tracking-wide">
+              TATA IPL 2027 LIVE AUCTION
+            </h2>
+            <p className="text-xs text-slate-300 max-w-md mt-1 leading-relaxed">
+              ON THE BLOCK • Select or draw the next player from the active set to open bidding.
             </p>
 
             {/* Quick Session Stats */}

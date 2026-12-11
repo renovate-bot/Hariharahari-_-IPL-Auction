@@ -90,48 +90,44 @@ export default function SquadsShowcasePage() {
   const totalBoughtCount = allSquadPlayers.filter((p) => !p.isRetained).length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-amber-500 selection:text-black">
+    <div className="min-h-[100dvh] overflow-x-hidden ipl-stadium-bg text-[#0B1437] flex flex-col selection:bg-[#EAD7A8] selection:text-[#0B1437]">
       {/* Top Header */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-6 py-3.5 sticky top-0 z-40 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur-md px-3 sm:px-6 py-3 sticky top-0 z-40 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div className="absolute inset-x-0 bottom-0 h-[2px] ipl-gold-line pointer-events-none" />
+        <div className="flex items-center gap-3 flex-wrap">
           <Link
             href={`/room/${roomCode}/arena`}
-            className="flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 font-bold transition bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg"
+            className="min-h-[44px] ipl-slant flex items-center gap-1.5 text-xs text-[#0B1437] font-display font-black transition ipl-gold-gradient border border-[#C59B38] px-3.5 py-1.5 uppercase tracking-wider shadow-sm"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Live Arena</span>
+            <span>Back to Arena</span>
           </Link>
 
-          <div className="h-4 w-px bg-slate-800" />
-
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black">
-              <Users className="w-4 h-4" />
-            </div>
             <div>
-              <h1 className="text-sm font-black text-white leading-tight uppercase tracking-wider flex items-center gap-2">
+              <h1 className="text-sm sm:text-base font-display font-black text-[#0B1437] leading-tight uppercase tracking-wider flex items-center gap-2">
                 All Franchises Squad Roster
-                <span className="font-mono text-xs text-amber-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+                <span className="font-mono text-xs text-[#8A6518] bg-white px-2 py-0.5 rounded border border-[#DFC98E]">
                   {roomCode}
                 </span>
               </h1>
-              <p className="text-[11px] text-slate-400">
-                Official Roster Sheet • Retained & Auction-Bought Squads
+              <p className="text-[11px] text-[#475569] hidden sm:block">
+                TATA IPL 2027 • Retained &amp; Auction Squads
               </p>
             </div>
           </div>
         </div>
 
         {/* Global Summary Badge */}
-        <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1 rounded-xl text-xs">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-slate-300 font-bold">
-            Total Players: <strong className="text-white">{allSquadPlayers.length}</strong>
+        <div className="flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-display">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-[#475569] font-bold uppercase">
+            Players: <strong className="text-[#0B1437]">{allSquadPlayers.length}</strong>
           </span>
-          <span className="text-slate-600">•</span>
-          <span className="text-blue-400 font-semibold">{totalRetainedCount} Retained</span>
-          <span className="text-slate-600">•</span>
-          <span className="text-emerald-400 font-semibold">{totalBoughtCount} Bought</span>
+          <span className="text-slate-400">•</span>
+          <span className="text-blue-700 font-semibold">{totalRetainedCount} Retained</span>
+          <span className="text-slate-400">•</span>
+          <span className="text-emerald-700 font-semibold">{totalBoughtCount} Bought</span>
         </div>
       </header>
 
@@ -141,10 +137,10 @@ export default function SquadsShowcasePage() {
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           <button
             onClick={() => setSelectedFranchise('ALL')}
-            className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider whitespace-nowrap transition border ${
+            className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider whitespace-nowrap transition border cursor-pointer ${
               selectedFranchise === 'ALL'
-                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-500/20'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'ipl-gold-gradient text-[#0B1437] border-[#B45309] shadow-sm'
+                : 'bg-white border-slate-200 text-[#475569] hover:text-[#0B1437] hover:bg-slate-50'
             }`}
           >
             All 10 Franchises ({allSquadPlayers.length})
@@ -159,20 +155,19 @@ export default function SquadsShowcasePage() {
               <button
                 key={f.code}
                 onClick={() => setSelectedFranchise(f.code)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition border ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition border-2 cursor-pointer ${
                   isSelected
-                    ? 'ring-2 shadow-lg text-white'
-                    : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-700'
+                    ? 'shadow-md'
+                    : 'bg-white border-slate-200 text-[#0B1437] hover:bg-slate-50'
                 }`}
                 style={{
-                  backgroundColor: isSelected ? `${f.primaryColor}30` : undefined,
+                  backgroundColor: isSelected ? `${f.primaryColor}15` : undefined,
                   borderColor: isSelected ? f.primaryColor : undefined,
-                  color: isSelected ? '#FFFFFF' : undefined,
                 }}
               >
                 <FranchiseLogo code={f.code} size="xs" />
                 <span>{f.shortName}</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-950/80 font-mono text-slate-300">
+                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 border border-slate-200 font-mono text-[#0B1437]">
                   {squadCount}
                 </span>
               </button>
@@ -183,40 +178,51 @@ export default function SquadsShowcasePage() {
         {/* Selected Team Overview Header Card (when single team chosen) */}
         {singleTeam && singleFranchise && (
           <div
-            className="p-5 rounded-2xl border relative overflow-hidden shadow-2xl transition"
+            className="p-5 rounded-2xl border-2 relative overflow-hidden shadow-lg transition bg-white"
             style={{
-              background: `linear-gradient(135deg, ${singleFranchise.primaryColor}22, ${singleFranchise.secondaryColor}15, #020617)`,
               borderColor: singleFranchise.primaryColor,
             }}
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
               <div className="flex items-center gap-3.5">
-                <FranchiseLogo code={singleFranchise.code} size="lg" className="shadow-xl" />
+                <FranchiseLogo code={singleFranchise.code} size="lg" className="shadow-md" />
                 <div>
-                  <h2 className="text-2xl font-black text-white">{singleFranchise.name}</h2>
-                  <p className="text-xs text-slate-400 font-medium">{singleFranchise.city} • Official IPL Franchise</p>
+                  <h2 className="text-2xl font-black text-[#0B1437]">{singleFranchise.name}</h2>
+                  <p className="text-xs text-[#475569] font-medium">{singleFranchise.city} • Official IPL Franchise</p>
                 </div>
               </div>
 
               {/* Metrics Grid & Playing XI Button */}
               <div className="flex flex-col sm:flex-row items-center gap-3">
-                <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Remaining Purse</span>
-                    <span className="text-base font-black text-emerald-400">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+                  <div className="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span className="text-[10px] uppercase font-bold text-[#475569] block">Remaining Purse</span>
+                    <span className="text-sm sm:text-base font-black text-emerald-700 tabular-nums whitespace-nowrap">
                       {formatIndianCurrency(singleTeam.remainingPurse)}
                     </span>
                   </div>
-                  <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Squad Capacity</span>
-                    <span className="text-base font-black text-white">
+                  <div className="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span className="text-[10px] uppercase font-bold text-[#475569] block">Spent</span>
+                    <span className="text-sm sm:text-base font-black text-rose-600 tabular-nums whitespace-nowrap">
+                      {formatIndianCurrency((room?.settings.initialPurse || 13000) - singleTeam.remainingPurse)}
+                    </span>
+                  </div>
+                  <div className="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span className="text-[10px] uppercase font-bold text-[#475569] block">Total Squad</span>
+                    <span className="text-sm sm:text-base font-black text-[#0B1437] tabular-nums whitespace-nowrap">
                       {singleTeam.squad.length} / {room?.settings.maxSquadSize || 25}
                     </span>
                   </div>
-                  <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Overseas</span>
-                    <span className="text-base font-black text-amber-400">
-                      {singleTeam.overseasCount} / {room?.settings.maxOverseas || 8}
+                  <div className="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span className="text-[10px] uppercase font-bold text-[#475569] block">Slots Left</span>
+                    <span className="text-sm sm:text-base font-black text-blue-700 tabular-nums whitespace-nowrap">
+                      {Math.max(0, (room?.settings.maxSquadSize || 25) - singleTeam.squad.length)}
+                    </span>
+                  </div>
+                  <div className="bg-slate-50 p-2 rounded-xl border border-slate-200 col-span-2 sm:col-span-1">
+                    <span className="text-[10px] uppercase font-bold text-[#475569] block">Overseas</span>
+                    <span className="text-sm sm:text-base font-black text-[#B45309] tabular-nums whitespace-nowrap">
+                      {singleTeam.overseasCount}/{room?.settings.maxOverseas || 8} ({Math.max(0, (room?.settings.maxOverseas || 8) - singleTeam.overseasCount)} left)
                     </span>
                   </div>
                 </div>
@@ -224,10 +230,10 @@ export default function SquadsShowcasePage() {
                 <button
                   type="button"
                   onClick={() => setPlayingXIFranchise(singleFranchise.code)}
-                  className={`px-4 py-3 rounded-xl font-black text-xs flex items-center gap-2 shadow-lg transition cursor-pointer whitespace-nowrap ${
+                  className={`px-4 py-3 rounded-xl font-black text-xs flex items-center gap-2 shadow-sm transition cursor-pointer whitespace-nowrap ${
                     userFranchise === singleFranchise.code
-                      ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                      ? 'ipl-gold-gradient border border-[#B45309] text-[#0B1437]'
+                      : 'bg-slate-100 hover:bg-slate-200 text-[#0B1437] border border-slate-300'
                   }`}
                 >
                   <Users className="w-4 h-4" />
@@ -237,37 +243,37 @@ export default function SquadsShowcasePage() {
             </div>
 
             {/* Role Balance Breakdown Pill Bar */}
-            <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-bold text-slate-400 text-[11px] uppercase tracking-wider">Role Balance:</span>
-              <span className="bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300 font-medium">
-                Batters: <strong className="text-white">{countByRole('BAT')}</strong>
+            <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center gap-3 text-xs">
+              <span className="font-bold text-[#475569] text-[11px] uppercase tracking-wider">Role Balance:</span>
+              <span className="bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200 text-[#475569] font-medium">
+                Batters: <strong className="text-[#0B1437]">{countByRole('BAT')}</strong>
               </span>
-              <span className="bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300 font-medium">
-                Keepers: <strong className="text-white">{countByRole('WK')}</strong>
+              <span className="bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200 text-[#475569] font-medium">
+                Keepers: <strong className="text-[#0B1437]">{countByRole('WK')}</strong>
               </span>
-              <span className="bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300 font-medium">
-                All-Rounders: <strong className="text-white">{countByRole('AR')}</strong>
+              <span className="bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200 text-[#475569] font-medium">
+                All-Rounders: <strong className="text-[#0B1437]">{countByRole('AR')}</strong>
               </span>
-              <span className="bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300 font-medium">
-                Bowlers: <strong className="text-white">{countByRole('BOWL')}</strong>
+              <span className="bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200 text-[#475569] font-medium">
+                Bowlers: <strong className="text-[#0B1437]">{countByRole('BOWL')}</strong>
               </span>
             </div>
           </div>
         )}
 
         {/* Filter & Search Bar */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
           {/* Role Pills */}
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-slate-400 font-bold uppercase text-[10px] mr-1">Role:</span>
+            <span className="text-[#475569] font-bold uppercase text-[10px] mr-1">Role:</span>
             {(['ALL', 'BAT', 'WK', 'AR', 'BOWL'] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setRoleFilter(r)}
-                className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   roleFilter === r
-                    ? 'bg-amber-500 text-slate-950 font-black'
-                    : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                    ? 'ipl-gold-gradient border border-[#B45309] text-[#0B1437] font-black'
+                    : 'bg-slate-100 text-[#475569] hover:text-[#0B1437] border border-slate-200'
                 }`}
               >
                 {r === 'ALL'
@@ -285,33 +291,33 @@ export default function SquadsShowcasePage() {
 
           {/* Acquisition Filter Pills */}
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-slate-400 font-bold uppercase text-[10px] mr-1">Type:</span>
+            <span className="text-[#475569] font-bold uppercase text-[10px] mr-1">Type:</span>
             <button
               onClick={() => setAcquisitionFilter('ALL')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition ${
+              className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                 acquisitionFilter === 'ALL'
-                  ? 'bg-slate-800 text-white border border-slate-700'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-slate-200 text-[#0B1437] border border-slate-300'
+                  : 'text-[#475569] hover:text-[#0B1437]'
               }`}
             >
               All
             </button>
             <button
               onClick={() => setAcquisitionFilter('RETAINED')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition ${
+              className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                 acquisitionFilter === 'RETAINED'
                   ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-[#475569] hover:text-[#0B1437]'
               }`}
             >
               Retained
             </button>
             <button
               onClick={() => setAcquisitionFilter('BOUGHT')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition ${
+              className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                 acquisitionFilter === 'BOUGHT'
                   ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-[#475569] hover:text-[#0B1437]'
               }`}
             >
               Auction Bought
@@ -320,23 +326,23 @@ export default function SquadsShowcasePage() {
 
           {/* Search Box */}
           <div className="relative min-w-[220px]">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-500" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search player, country, team..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+              className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#0B1437] placeholder-slate-400 focus:outline-none focus:border-[#C59B38]"
             />
           </div>
         </div>
 
         {/* Players Grid with Broadcast Silhouette Avatar Placeholders */}
         {filteredPlayers.length === 0 ? (
-          <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-12 text-center text-slate-500">
+          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-[#475569]">
             <Users className="w-12 h-12 mx-auto mb-2 opacity-30" />
-            <p className="font-bold text-slate-400 text-sm">No players found matching current filters</p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="font-bold text-[#0B1437] text-sm">No players found matching current filters</p>
+            <p className="text-xs text-[#475569] mt-1">
               Either no players have been acquired yet for this franchise, or your search query yielded no results.
             </p>
           </div>
@@ -349,11 +355,12 @@ export default function SquadsShowcasePage() {
               return (
                 <div
                   key={`${player.id}-${player.teamCode}-${idx}`}
-                  className="bg-[#0A1138]/95 border border-amber-500/30 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl hover:border-amber-400/70 hover:shadow-2xl transition-all duration-300 group relative backdrop-blur-md"
+                  style={{ borderColor: franchise.primaryColor }}
+                  className="bg-white border-2 rounded-2xl overflow-hidden flex flex-col justify-between shadow-md hover:shadow-xl transition-all duration-300 group relative"
                 >
                   {/* Top Broadcast Franchise Header Banner with Watermark */}
                   <div
-                    className="relative px-3 py-1.5 flex items-center justify-between overflow-hidden shadow"
+                    className="relative px-3 py-1.5 flex items-center justify-between overflow-hidden shadow-sm"
                     style={{ background: theme.primaryGradient }}
                   >
                     <div className="flex items-center gap-1.5 relative z-10">
@@ -367,7 +374,7 @@ export default function SquadsShowcasePage() {
                     </div>
 
                     <span
-                      className="font-display font-extrabold text-sm opacity-60 tracking-wider uppercase relative z-10"
+                      className="font-display font-extrabold text-sm opacity-75 tracking-wider uppercase relative z-10"
                       style={{ color: theme.textColor }}
                     >
                       {theme.code}
@@ -375,16 +382,7 @@ export default function SquadsShowcasePage() {
                   </div>
 
                   {/* Middle: Image or Authentic Broadcast Cricket Silhouette */}
-                  <div className="relative aspect-[4/3] bg-gradient-to-b from-[#101A4F] via-[#070D26] to-[#04081E] overflow-hidden flex items-center justify-center border-b border-white/10">
-                    {/* Stadium Diagonal Watermark Stripes */}
-                    <div
-                      className="absolute inset-0 opacity-10 pointer-events-none"
-                      style={{
-                        backgroundImage:
-                          'repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255,255,255,0.06) 8px, rgba(255,255,255,0.06) 16px)',
-                      }}
-                    />
-
+                  <div className="relative aspect-[4/3] bg-gradient-to-b from-slate-50 via-white to-white overflow-hidden flex items-center justify-center border-b border-slate-200">
                     {player.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -404,41 +402,46 @@ export default function SquadsShowcasePage() {
                       />
                     )}
 
-                    {/* Top-Left Ribbon: Gold RETAINED or Green AUCTION BUY */}
-                    <div className="absolute top-2 left-2 z-20">
+                    {/* Top-Left Ribbon: Gold RETAINED (+ TRADED) or Green AUCTION BUY */}
+                    <div className="absolute top-2 left-2 z-20 flex flex-wrap items-center gap-1">
                       {player.isRetained ? (
-                        <span className="ipl-slant ipl-gold-gradient text-slate-950 font-display font-black text-[10px] px-2.5 py-0.5 tracking-wider uppercase shadow-md flex items-center gap-1">
+                        <span className="ipl-slant ipl-gold-gradient text-[#0B1437] font-display font-black text-[10px] px-2.5 py-0.5 tracking-wider uppercase shadow-sm flex items-center gap-1">
                           <CheckCircle className="w-2.5 h-2.5" />
                           <span>RETAINED</span>
                         </span>
                       ) : (
-                        <span className="ipl-slant bg-emerald-500 text-slate-950 font-display font-black text-[10px] px-2.5 py-0.5 tracking-wider uppercase shadow-md flex items-center gap-1">
+                        <span className="ipl-slant bg-emerald-600 text-white font-display font-black text-[10px] px-2.5 py-0.5 tracking-wider uppercase shadow-sm flex items-center gap-1">
                           <Gavel className="w-2.5 h-2.5" />
                           <span>AUCTION BUY</span>
+                        </span>
+                      )}
+                      {player.acquisitionTag && (
+                        <span className="ipl-slant bg-blue-600 text-white font-display font-black text-[9px] px-2 py-0.5 tracking-wider uppercase shadow-sm">
+                          {player.acquisitionTag}
                         </span>
                       )}
                     </div>
 
                     {/* Top-Right: Role Badge */}
                     <div className="absolute top-2 right-2 z-20">
-                      <span className="bg-[#070D26]/90 border border-white/20 text-amber-400 font-display font-black text-[10px] px-2 py-0.5 rounded uppercase tracking-wider shadow">
+                      <span className="bg-white/95 border border-slate-200 text-[#8A6518] font-display font-black text-[10px] px-2 py-0.5 rounded uppercase tracking-wider shadow-sm">
                         {player.role}
                       </span>
                     </div>
                   </div>
 
                   {/* Bottom Crisp Nameplate */}
-                  <div className="p-3.5 flex flex-col justify-between flex-1 gap-2 bg-[#050922]">
+                  <div className="p-3.5 flex flex-col justify-between flex-1 gap-2 bg-white">
                     <div>
                       {/* Player Name in bold Barlow Condensed */}
-                      <h3 className="font-display font-extrabold text-base md:text-lg text-white group-hover:text-amber-400 transition truncate uppercase tracking-tight leading-tight">
+                      <h3 className="font-display font-extrabold text-base md:text-lg text-[#0B1437] group-hover:text-[#8A6518] transition truncate uppercase tracking-tight leading-tight">
                         {player.name}
                       </h3>
 
-                      <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5 font-sans">
+                      <div className="flex items-center gap-1.5 text-xs text-[#475569] mt-0.5 font-sans">
                         <span>{player.country}</span>
                         {player.isOverseas && (
-                          <span className="ipl-slant bg-amber-400 text-slate-950 font-display font-black text-[9px] px-2 py-0.2 tracking-wider flex items-center gap-0.5 uppercase shadow-sm">
+                          <span className="ipl-slant ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-display font-black text-[9px] px-2 py-0.2 tracking-wider flex items-center gap-0.5 uppercase shadow-sm">
                             <Plane className="w-2.5 h-2.5" />
                             OVERSEAS
                           </span>
@@ -448,7 +451,7 @@ export default function SquadsShowcasePage() {
 
                     {/* Bold Franchise-Colored Price Bar */}
                     <div
-                      className="ipl-slant mt-1 px-3 py-1.5 flex items-center justify-between shadow-md"
+                      className="ipl-slant mt-1 px-3 py-1.5 flex items-center justify-between shadow-sm"
                       style={{
                         background: theme.bannerGradient,
                         color: theme.textColor,

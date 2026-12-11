@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch server.ts",
+    "dev": "tsx watch --ignore data --ignore .next --ignore public server.ts",
     "build": "next build --webpack",
     "build.": "next build --webpack",
     "start": "tsx server.ts",

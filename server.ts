@@ -11,7 +11,7 @@ const hostname = '0.0.0.0';
 let isNextReady = false;
 let nextPrepareError: Error | null = null;
 
-const app = next({ dev, hostname, port });
+const app = next({ dev, hostname, port, webpack: dev });
 const handle = app.getRequestHandler();
 
 const httpServer = createServer((req, res) => {
@@ -73,6 +73,9 @@ const io = new SocketIOServer(httpServer, {
   path: '/socket.io',
   pingTimeout: 120000, // 2m tolerance so backgrounded/throttled browser tabs stay connected
   pingInterval: 25000,
+  perMessageDeflate: {
+    threshold: 512,
+  },
 });
 
 setupSocketHandler(io);

@@ -65,14 +65,18 @@ export const DualCallPanel: React.FC = () => {
   const auctioneerVideoContainerRef = useRef<HTMLDivElement | null>(null);
   const remoteAudioTracksRef = useRef<Map<string, HTMLAudioElement>>(new Map());
 
-  // Determine current franchise and teammates
+  // Determine current franchise and active teammates strictly against room.users
   const franchise = franchiseCode ? FRANCHISES[franchiseCode] : null;
+  const activeUsersMap = room?.users || {};
   const teammates = room
-    ? Object.values(room.users).filter(
-        (u) => u.franchiseCode === franchiseCode && u.id !== userId && u.isOnline
+    ? Object.values(activeUsersMap).filter(
+        (u) => !!activeUsersMap[u.id] && u.franchiseCode === franchiseCode && u.id !== userId && u.isOnline
       )
     : [];
-  const auctioneerUser = room?.auctioneerId ? room.users[room.auctioneerId] : null;
+  const auctioneerUser =
+    room?.auctioneerId && activeUsersMap[room.auctioneerId]?.isOnline
+      ? activeUsersMap[room.auctioneerId]
+      : null;
 
   // Request token and initialize comms
   useEffect(() => {
@@ -140,7 +144,11 @@ export const DualCallPanel: React.FC = () => {
     });
     mainRoomRef.current = mainRoom;
 
-    mainRoom.on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
+    mainRoom.on(RoomEvent.TrackSubscribed, (track: RemoteTrack, _pub, participant) => {
+      const currentUsers = useAuctionStore.getState().room?.users;
+      if (currentUsers && participant?.identity && !currentUsers[participant.identity]?.isOnline) {
+        return;
+      }
       if (track.kind === Track.Kind.Video && auctioneerVideoContainerRef.current) {
         const element = track.attach();
         element.className = 'w-full h-full object-cover rounded-lg';
@@ -158,6 +166,20 @@ export const DualCallPanel: React.FC = () => {
       track.detach();
       if (track.sid) {
         remoteAudioTracksRef.current.delete(track.sid);
+      }
+    });
+
+    mainRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
+      participant.trackPublications.forEach((pub) => {
+        if (pub.track) {
+          pub.track.detach();
+        }
+      });
+      if (
+        auctioneerVideoContainerRef.current &&
+        participant.identity === useAuctionStore.getState().room?.auctioneerId
+      ) {
+        auctioneerVideoContainerRef.current.innerHTML = '';
       }
     });
 

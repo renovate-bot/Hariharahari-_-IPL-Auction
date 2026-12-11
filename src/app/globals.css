@@ -2,19 +2,27 @@
 @import "tailwindcss";
 
 :root {
-  --background: #070D26;
-  --foreground: #F8FAFC;
+  --background: #F4F6FA;
+  --foreground: #0B1437;
+  --ink-primary: #0B1437;
+  --ink-muted: #475569;
   --font-display: 'Barlow Condensed', -apple-system, sans-serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, sans-serif;
 }
 
+html,
 body {
-  background: radial-gradient(ellipse 80% 50% at 50% -10%, #1E3A8A 0%, #0F1C4D 45%, #070D26 100%);
-  background-color: var(--background);
+  background-color: #F6F8FC;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='680' viewBox='0 0 1200 680'%3E%3Cg fill='none'%3E%3Cpath d='M0 490 Q600 320 1200 490 L1200 680 L0 680 Z' fill='%23CBD5E1' fill-opacity='0.14'/%3E%3Cpath d='M0 540 Q600 385 1200 540' stroke='%2394A3B8' stroke-opacity='0.18' stroke-width='1.5'/%3E%3Cpath d='M0 595 Q600 455 1200 595' stroke='%2394A3B8' stroke-opacity='0.14' stroke-width='1'/%3E%3Crect x='115' y='34' width='86' height='46' rx='6' stroke='%2394A3B8' stroke-opacity='0.18' stroke-width='1.5'/%3E%3Crect x='999' y='34' width='86' height='46' rx='6' stroke='%2394A3B8' stroke-opacity='0.18' stroke-width='1.5'/%3E%3Cline x1='158' y1='80' x2='158' y2='455' stroke='%2394A3B8' stroke-opacity='0.12' stroke-width='2'/%3E%3Cline x1='1042' y1='80' x2='1042' y2='455' stroke='%2394A3B8' stroke-opacity='0.12' stroke-width='2'/%3E%3Cg stroke='%23C59B38' stroke-opacity='0.09' stroke-width='1'%3E%3Cline x1='0' y1='140' x2='420' y2='0'/%3E%3Cline x1='1200' y1='140' x2='780' y2='0'/%3E%3Cline x1='0' y1='520' x2='360' y2='680'/%3E%3Cline x1='1200' y1='520' x2='840' y2='680'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(201, 161, 69, 0.055) 0%, rgba(255, 255, 255, 0.98) 54%, #F6F8FC 100%);
+  background-size: cover, 100% 100%;
+  background-position: center top, center;
   color: var(--foreground);
   font-family: var(--font-sans);
+  max-width: 100vw;
   overflow-x: hidden;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Authentic TATA IPL Broadcast Typography */
@@ -46,21 +54,52 @@ body {
 }
 
 .ipl-gold-gradient {
-  background: linear-gradient(135deg, #FDE047 0%, #F59E0B 50%, #B45309 100%);
+  background: linear-gradient(135deg, #FDFBF4 0%, #E8D5A3 48%, #C59B38 100%);
+}
+
+.ipl-gold-line {
+  background: linear-gradient(90deg, #E8D5A3 0%, #C59B38 50%, #9E7822 100%);
 }
 
 .ipl-gold-border {
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  border: 1px solid #C59B38;
 }
 
 .ipl-stadium-bg {
-  background: radial-gradient(ellipse 80% 50% at 50% -10%, #1E3A8A 0%, #0F1C4D 45%, #070D26 100%);
+  background-color: #F6F8FC;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='680' viewBox='0 0 1200 680'%3E%3Cg fill='none'%3E%3Cpath d='M0 490 Q600 320 1200 490 L1200 680 L0 680 Z' fill='%23CBD5E1' fill-opacity='0.14'/%3E%3Cpath d='M0 540 Q600 385 1200 540' stroke='%2394A3B8' stroke-opacity='0.18' stroke-width='1.5'/%3E%3Cpath d='M0 595 Q600 455 1200 595' stroke='%2394A3B8' stroke-opacity='0.14' stroke-width='1'/%3E%3Crect x='115' y='34' width='86' height='46' rx='6' stroke='%2394A3B8' stroke-opacity='0.18' stroke-width='1.5'/%3E%3Crect x='999' y='34' width='86' height='46' rx='6' stroke='%2394A3B8' stroke-opacity='0.18' stroke-width='1.5'/%3E%3Cline x1='158' y1='80' x2='158' y2='455' stroke='%2394A3B8' stroke-opacity='0.12' stroke-width='2'/%3E%3Cline x1='1042' y1='80' x2='1042' y2='455' stroke='%2394A3B8' stroke-opacity='0.12' stroke-width='2'/%3E%3Cg stroke='%23C59B38' stroke-opacity='0.09' stroke-width='1'%3E%3Cline x1='0' y1='140' x2='420' y2='0'/%3E%3Cline x1='1200' y1='140' x2='780' y2='0'/%3E%3Cline x1='0' y1='520' x2='360' y2='680'/%3E%3Cline x1='1200' y1='520' x2='840' y2='680'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(201, 161, 69, 0.055) 0%, #FFFFFF 55%, #F6F8FC 100%);
+  background-size: cover, 100% 100%;
+  background-position: center top, center;
+}
+
+.ipl-broadcast-panel {
+  background: #FFFFFF;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 8px 24px rgba(11, 20, 55, 0.06);
+  color: #0B1437;
+}
+
+.ipl-lower-third-white {
+  background: #FFFFFF;
+  color: #0B1437;
+  border: 1px solid #E2E8F0;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .ipl-glass {
-  background: rgba(15, 28, 77, 0.7);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(226, 232, 240, 0.9);
 }
 
 /* TV Broadcast Stamp Slam Animation */
@@ -83,23 +122,23 @@ body {
   animation: stampSlam 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
-/* Custom broadcast dark scrollbar */
+/* Custom light broadcast scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070D26;
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1E3A8A;
+  background: #CBD5E1;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #F59E0B;
+  background: #C59B38;
 }
 
 /* 3-Bar Audio Equalizer Animations */
@@ -128,4 +167,27 @@ body {
   50% {
     height: 13px;
   }
+}
+
+@keyframes floatReaction {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) translateX(0px) scale(0.75);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-14px) translateX(calc(var(--rx-drift, 8px) * 0.3)) scale(1.06);
+  }
+  75% {
+    opacity: 0.95;
+    transform: translateY(-150px) translateX(var(--rx-drift, 8px)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-215px) translateX(calc(var(--rx-drift, 8px) * 1.15)) scale(0.92);
+  }
+}
+
+.animate-float-reaction {
+  animation: floatReaction 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

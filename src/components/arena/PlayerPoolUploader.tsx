@@ -246,7 +246,8 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
         } else {
           const validPool: Array<Omit<Player, 'id' | 'status'>> = [];
 
-          for (const row of rows) {
+          for (let rowIdx = 0; rowIdx < rows.length; rowIdx++) {
+            const row = rows[rowIdx];
             const firstName = String(findVal(row, ['First Name', 'FirstName']) || '').trim();
             const surname = String(findVal(row, ['Surname', 'Last Name', 'LastName']) || '').trim();
             const name = String(
@@ -288,19 +289,38 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
               'Player Set',
             ]);
             const rawSetNo = findVal(row, ['SetNo', 'Set No', 'Set No.', 'Set_No', 'SetNumber', 'Set Number', 'Set #', 'SetId']);
+            const rawPhaseVal = findVal(row, ['Phase', 'Round', 'AuctionPhase', 'Auction Phase']);
             const normalizedRawSet = rawSetVal !== undefined ? String(rawSetVal).trim().toUpperCase() : '';
-            const resolvedSet = resolveSetMetadata(normalizedRawSet || undefined, rawSetNo);
+            const resolvedSet = resolveSetMetadata(normalizedRawSet || undefined, rawSetNo, rowIdx + 1, rawPhaseVal);
             const finalSetCode = normalizedRawSet ? normalizeSetCode(normalizedRawSet) : resolvedSet.setCode;
             const finalSetNo =
               rawSetNo !== undefined && rawSetNo !== null && String(rawSetNo).trim() !== ''
                 ? resolvedSet.setNo
                 : inferSetNoFromCode(finalSetCode, resolvedSet.setNo);
 
+            const rawOrigSrNo = findVal(row, ['OrigSrNo', 'Orig Sr No', 'Orig_Sr_No', 'List Sr. No.', 'ListSrNo', 'Sr.', 'SrNo', 'Sr No']);
+            const parsedOrigSrNo = Number(rawOrigSrNo);
+            const origSrNo = !isNaN(parsedOrigSrNo) && parsedOrigSrNo > 0 ? parsedOrigSrNo : rowIdx + 1;
+
+            const rawOrigSetNo = findVal(row, ['OrigSetNo', 'Orig Set No', 'Orig_Set_No']);
+            const parsedOrigSetNo = Number(rawOrigSetNo);
+            const origSetNo = !isNaN(parsedOrigSetNo) && parsedOrigSetNo > 0 ? parsedOrigSetNo : finalSetNo;
+
+            const rawOrigSetCode = findVal(row, ['OrigSetCode', 'Orig Set Code', 'Orig_Set_Code']);
+            const origSetCode = rawOrigSetCode ? normalizeSetCode(rawOrigSetCode) : finalSetCode;
+
+            const phase: 'REGULAR' | 'ACCELERATED' =
+              String(rawPhaseVal || '').trim().toUpperCase() === 'ACCELERATED' ||
+              finalSetNo > 12 ||
+              finalSetCode.startsWith('ACC-')
+                ? 'ACCELERATED'
+                : 'REGULAR';
+
             const prevTeamRaw = findVal(row, ['PreviousTeam', 'Previous Team', 'Prev Team', 'RTM Team']);
             const prevTeam = prevTeamRaw ? normalizeFranchise(prevTeamRaw) : null;
             const imageUrl = String(findVal(row, ['ImageUrl', 'Image', 'Photo', 'Avatar']) || '').trim() || undefined;
             const statsSummary = String(
-              findVal(row, ['StatsSummary', 'Stats', 'Summary', 'Record']) || `${role} • ${country} • ${cappedStatus}`
+              findVal(row, ['StatsSummary', 'Stats', 'Summary', 'Record']) || `${cappedStatus} ${role} • List #${origSrNo} • Orig ${origSetCode}`
             ).trim();
 
             const rawShortlisted = findVal(row, ['IsShortlisted', 'Is Shortlisted', 'Shortlisted', 'Star', 'Starred']);
@@ -317,6 +337,10 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
               set: finalSetCode,
               setNo: finalSetNo,
               setCode: finalSetCode,
+              origSrNo,
+              origSetNo,
+              origSetCode,
+              phase,
               cappedStatus,
               isShortlisted,
               previousTeam: prevTeam || null,
@@ -468,22 +492,22 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
       : parsedPoolPlayers.length;
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col gap-4 max-w-xl w-full text-xs">
+    <div className="bg-white border-2 border-[#DFC98E] rounded-2xl p-5 shadow-2xl flex flex-col gap-4 max-w-xl w-full text-xs text-[#0B1437]">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div className="flex items-center justify-between border-b border-slate-200 pb-3">
         <div className="flex items-center gap-2">
-          <FileSpreadsheet className="w-5 h-5 text-amber-400" />
+          <FileSpreadsheet className="w-5 h-5 text-[#A67C23]" />
           <div>
-            <h3 className="text-sm font-black text-white uppercase tracking-wider">
+            <h3 className="text-sm font-black text-[#0B1437] uppercase tracking-wider">
               IPL CSV / Excel Data Ingestion
             </h3>
-            <p className="text-[11px] text-slate-400">Choose Current Squad or Auction Pool to upload</p>
+            <p className="text-[11px] text-[#475569]">Choose Current Squad or Auction Pool to upload</p>
           </div>
         </div>
         {onClose && (
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+            className="p-1 rounded-lg text-[#475569] hover:text-[#0B1437] hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -491,7 +515,7 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
       </div>
 
       {/* Target Selector Tabs: STRICTLY 2 OPTIONS (Current Squad vs Auction Pool) */}
-      <div className="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+      <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
         <button
           type="button"
           onClick={() => {
@@ -505,11 +529,11 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
           }}
           className={`flex items-center justify-center gap-2 py-2.5 rounded-lg font-black text-xs transition cursor-pointer ${
             activeTarget === 'RETAINED_SQUADS'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-900'
+              ? 'bg-blue-600 text-white shadow-md'
+              : 'text-[#475569] hover:text-[#0B1437] hover:bg-white'
           }`}
         >
-          <Shield className="w-4 h-4 text-blue-300" />
+          <Shield className="w-4 h-4" />
           <span>1. Current Squad</span>
         </button>
 
@@ -527,8 +551,8 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
           }}
           className={`flex items-center justify-center gap-2 py-2.5 rounded-lg font-black text-xs transition cursor-pointer ${
             activeTarget === 'AUCTION_POOL'
-              ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-900'
+              ? 'ipl-gold-gradient border border-[#C59B38] text-[#0B1437] shadow-md'
+              : 'text-[#475569] hover:text-[#0B1437] hover:bg-white'
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -537,14 +561,14 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
       </div>
 
       {/* Target Description Banner & Template Download */}
-      <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="font-bold text-slate-200 block text-xs">
+          <span className="font-bold text-[#0B1437] block text-xs">
             {activeTarget === 'RETAINED_SQUADS'
               ? 'Current Squad (Retained Players & Purses)'
               : 'Auction Pool (Upcoming Players Queue)'}
           </span>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-[#475569]">
             {activeTarget === 'RETAINED_SQUADS'
               ? 'Assigns existing players to CSK, MI, RCB, etc. and calculates remaining purse.'
               : 'Loads upcoming players into the live nomination queue for the Auctioneer block.'}
@@ -553,7 +577,7 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
 
         <button
           onClick={() => handleDownloadTemplate(activeTarget)}
-          className="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-3 py-1.5 rounded-lg font-bold flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer"
+          className="bg-white hover:bg-[#FAF7EF] text-[#8A6518] border border-[#DFC98E] px-3 py-1.5 rounded-lg font-bold flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Download {activeTarget === 'RETAINED_SQUADS' ? 'Current Squad' : 'Pool'} CSV</span>
@@ -563,17 +587,17 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
       {/* File Dropzone */}
       <div
         onClick={() => fileInputRef.current?.click()}
-        className="border-2 border-dashed border-slate-700 hover:border-amber-500/80 rounded-xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer bg-slate-950/40 hover:bg-slate-950/70 transition text-center"
+        className="border-2 border-dashed border-slate-300 hover:border-[#C59B38] rounded-xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer bg-slate-50 hover:bg-[#FAF7EF]/50 transition text-center"
       >
-        <Upload className="w-8 h-8 text-amber-400 mb-1" />
-        <p className="font-bold text-slate-200 text-sm">
+        <Upload className="w-8 h-8 text-[#A67C23] mb-1" />
+        <p className="font-bold text-[#0B1437] text-sm">
           {fileName
             ? fileName
             : `Click to upload ${
                 activeTarget === 'RETAINED_SQUADS' ? 'Current Squad' : 'Auction Pool'
               } CSV / Excel`}
         </p>
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-[#475569]">
           Accepts .csv, .xlsx, .xls, and .txt files
         </p>
         <input
@@ -586,17 +610,17 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
       </div>
 
       {/* Action Mode (Append vs Replace) */}
-      <div className="flex flex-col gap-1.5 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+      <div className="flex flex-col gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
         <div className="flex items-center justify-between">
-          <span className="font-bold text-slate-300">Upload Action Mode:</span>
+          <span className="font-bold text-[#0B1437]">Upload Action Mode:</span>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setUploadMode('APPEND')}
               className={`px-3 py-1 rounded-lg font-bold text-xs transition cursor-pointer ${
                 uploadMode === 'APPEND'
-                  ? 'bg-emerald-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-emerald-600 text-white font-black'
+                  : 'text-[#475569] hover:text-[#0B1437]'
               }`}
             >
               Append (Safe Merge)
@@ -607,14 +631,14 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
               className={`px-3 py-1 rounded-lg font-bold text-xs transition cursor-pointer ${
                 uploadMode === 'REPLACE'
                   ? 'bg-rose-600 text-white font-black'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-[#475569] hover:text-[#0B1437]'
               }`}
             >
               Replace Existing
             </button>
           </div>
         </div>
-        <p className="text-[10px] text-slate-400">
+        <p className="text-[10px] text-[#475569]">
           {uploadMode === 'APPEND'
             ? '✅ Safe Merge: Adds new players without overwriting or duplicating existing squad rosters.'
             : '⚠️ Replace: Replaces retained stars for the uploaded teams and resets unbid players. Live auction buys are never lost.'}
@@ -623,14 +647,14 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
 
       {/* Error & Success Messages */}
       {errorMsg && (
-        <div className="bg-rose-950/60 border border-rose-800 rounded-xl p-3 flex items-center gap-2 text-rose-300">
+        <div className="bg-rose-50 border border-rose-300 rounded-xl p-3 flex items-center gap-2 text-rose-700">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="bg-emerald-950/60 border border-emerald-800 rounded-xl p-3 flex items-center gap-2 text-emerald-300 font-bold">
+        <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-3 flex items-center gap-2 text-emerald-800 font-bold">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
@@ -639,9 +663,9 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
       {/* Preview Loaded Players */}
       {parsedCount > 0 && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-slate-300 font-bold">
+          <div className="flex items-center justify-between text-[#0B1437] font-bold">
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <Sparkles className="w-3.5 h-3.5 text-[#A67C23]" />
               Parsed {parsedCount} {activeTarget === 'RETAINED_SQUADS' ? 'Current Squad Players' : 'Auction Pool Players'}
               {activeTarget === 'AUCTION_POOL' && parsedPoolPlayers.length > 0 && (() => {
                 const detectedSets = getOrderedSetsForPool(parsedPoolPlayers as Player[]);
@@ -650,25 +674,25 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
                   : '';
               })()}
             </span>
-            <span className="text-[11px] text-emerald-400 font-semibold">Ready to upload</span>
+            <span className="text-[11px] text-emerald-700 font-semibold">Ready to upload</span>
           </div>
 
-          <div className="max-h-36 overflow-y-auto space-y-1 pr-1 bg-slate-950/80 p-2 rounded-xl border border-slate-800">
+          <div className="max-h-36 overflow-y-auto space-y-1 pr-1 bg-slate-50 p-2 rounded-xl border border-slate-200">
             {activeTarget === 'RETAINED_SQUADS'
               ? parsedRetainedPlayers.slice(0, 10).map((p, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between text-[11px] bg-slate-900 px-2 py-1 rounded border border-slate-800/80"
+                    className="flex items-center justify-between text-[11px] bg-white px-2 py-1 rounded border border-slate-200"
                   >
                     <div className="flex items-center gap-2 truncate">
                       <span className="bg-blue-600 text-white font-black px-1.5 py-0.2 rounded text-[9px]">
                         {p.team}
                       </span>
-                      <span className="text-white font-medium truncate">{p.name}</span>
-                      <span className="text-slate-400">({p.role})</span>
+                      <span className="text-[#0B1437] font-medium truncate">{p.name}</span>
+                      <span className="text-[#475569]">({p.role})</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-emerald-400 font-bold">
+                      <span className="text-emerald-700 font-bold">
                         {p.price ? formatIndianCurrency(p.price) : 'Retained'}
                       </span>
                     </div>
@@ -677,23 +701,23 @@ export const PlayerPoolUploader: React.FC<PlayerPoolUploaderProps> = ({
               : parsedPoolPlayers.slice(0, 10).map((p, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between text-[11px] bg-slate-900 px-2 py-1 rounded border border-slate-800/80"
+                    className="flex items-center justify-between text-[11px] bg-white px-2 py-1 rounded border border-slate-200"
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <span className="text-amber-400 font-bold">{p.role}</span>
-                      <span className="text-white font-medium truncate">{p.name}</span>
-                      <span className="text-slate-400">({p.country})</span>
+                      <span className="text-[#B45309] font-bold">{p.role}</span>
+                      <span className="text-[#0B1437] font-medium truncate">{p.name}</span>
+                      <span className="text-[#475569]">({p.country})</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-slate-400 font-mono text-[10px]">
+                      <span className="text-[#475569] font-mono text-[10px]">
                         Set {p.setNo}: {p.setCode || p.set}
                       </span>
-                      <span className="text-emerald-400 font-bold">₹{p.basePrice}L</span>
+                      <span className="text-emerald-700 font-bold">₹{p.basePrice}L</span>
                     </div>
                   </div>
                 ))}
             {parsedCount > 10 && (
-              <p className="text-center text-[10px] text-slate-500 py-1">
+              <p className="text-center text-[10px] text-[#475569] py-1">
                 ...and {parsedCount - 10} more players
               </p>
             )}

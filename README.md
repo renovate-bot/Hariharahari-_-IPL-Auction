@@ -18,7 +18,7 @@ A production-grade, real-time multiplayer IPL 2027 Mini-Auction arena built with
    - Total Team Purse: **₹130.00 Cr** (₹125 Cr baseline + ₹5 Cr performance cap).
    - Squad Size Cap: **25 players** maximum.
    - Overseas Player Cap: **8 overseas** maximum.
-   - Pre-configured 2027 Mini-Auction Remaining Purses (LSG: 47.45 Cr, KKR: 41.65 Cr, SRH: 40.15 Cr, DC: 39.50 Cr, MI: 32.60 Cr, CSK: 28.05 Cr, RR: 27.05 Cr, PBKS: 18.60 Cr, RCB: 14.15 Cr, GT: 8.75 Cr).
+   - Pre-configured 2027 Mini-Auction Remaining Purses (LSG: 47.45 Cr, KKR: 41.65 Cr, SRH: 40.15 Cr, DC: 39.50 Cr, MI: 30.25 Cr, CSK: 28.05 Cr, RR: 27.05 Cr, PBKS: 18.30 Cr, RCB: 14.15 Cr, GT: 9.05 Cr).
    - Dynamic bid increments (+5L, +10L, +20L, +25L) with server-side mutex locking.
 
 2. **100% Excel-Driven Data Ingestion**:

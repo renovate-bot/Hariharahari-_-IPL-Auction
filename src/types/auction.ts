@@ -26,14 +26,20 @@ export type SetAuctionPhase =
   | 'PRE_START'
   | 'IN_SET'
   | 'SET_COMPLETE'
+  | 'MAIN_AUCTION_COMPLETE'
+  | 'UNSOLD_SHORTLIST'
   | 'AUCTION_COMPLETE';
 
 export type AuctionPoolMode = 'FULL' | 'SHORTLISTED';
+export type PlayerPoolPhase = 'REGULAR' | 'ACCELERATED' | 'UNSOLD_ROUND';
 
 export interface AuctionSetInfo {
   setNo: number;
   setCode: string;
   label: string;
+  phase?: PlayerPoolPhase;
+  isAccelerated?: boolean;
+  isUnsoldRound?: boolean;
 }
 
 export type PlayerStatus = 'UPCOMING' | 'NOMINATED' | 'SOLD' | 'UNSOLD' | 'SKIPPED';
@@ -50,6 +56,10 @@ export interface Player {
   set: PlayerSet;
   setNo?: number;
   setCode?: string;
+  origSrNo?: number;
+  origSetNo?: number;
+  origSetCode?: string;
+  phase?: PlayerPoolPhase;
   cappedStatus?: string;
   isShortlisted?: boolean;
   status: PlayerStatus;
@@ -57,6 +67,7 @@ export interface Player {
   soldAmount?: number | null;
   isCustom?: boolean;
   isRetained?: boolean;
+  acquisitionTag?: string;
   imageUrl?: string;
 }
 
@@ -131,6 +142,7 @@ export interface RoomSettings {
   rtmCardsPerTeam: number; // default 2
   bidTimerSeconds: number; // default 15
   biddingPermission: BiddingPermission;
+  pbksJansenRefunded?: boolean;
 }
 
 export interface TeamState {
@@ -198,6 +210,7 @@ export interface AuctionRoomState {
   currentSetIndex: number;
   poolMode?: AuctionPoolMode;
   orderedSets?: AuctionSetInfo[];
+  isUnsoldRound?: boolean;
   handRaiseCounter: number;
   handRaiseQueue: HandRaiseEntry[];
   battlefield: BattlefieldState;

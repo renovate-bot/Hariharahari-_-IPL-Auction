@@ -272,15 +272,7 @@ export const AuctioneerDeck: React.FC = () => {
     }
   };
 
-  const sets: PlayerSet[] = [
-    'Marquee',
-    'Batters',
-    'All-Rounders',
-    'Wicketkeepers',
-    'Fast Bowlers',
-    'Spinners',
-    'Accelerated',
-  ];
+  const sets: PlayerSet[] = ['BA1', 'AL1', 'WK1', 'FA1', 'SP1', 'UBA1', 'UAL1'];
 
   return (
     <>

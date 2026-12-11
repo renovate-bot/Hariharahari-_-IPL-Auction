@@ -1,36 +1,25 @@
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { AuctionEngine } from './auctionEngine';
-import { AuctionPoolMode, ChatMessage, FranchiseCode, Player, RoomSettings } from '@/types/auction';
+import { AuctionPoolMode, ChatMessage, FranchiseCode, Player, RoomSettings, UserRole } from '@/types/auction';
 import { persistAuctionPool, persistChatMessage, persistRoomState } from './dbService';
+
+interface SocketSessionInfo {
+  roomCode: string;
+  userId: string;
+  franchiseCode?: FranchiseCode | null;
+  role?: UserRole;
+}
 
 export function setupSocketHandler(io: SocketIOServer) {
   const engine = AuctionEngine.getInstance();
+  const socketSessions = new Map<string, SocketSessionInfo>();
+  const lastReactionAt = new Map<string, number>();
 
-  // Wire up state engine notifications to broadcast over Socket.io
+  // Wire up state engine notifications to broadcast once per room over Socket.io
   engine.registerStateChangeCallback((rawRoomCode, state, eventName, eventData) => {
     const roomCode = rawRoomCode.toUpperCase();
     const payload = eventData ?? state;
-
-    // Universal broadcast to all sockets in room (raw roomCode and prefixed room_<roomCode>)
     io.to(roomCode).emit(eventName, payload);
-    io.to(`room_${roomCode}`).emit(eventName, payload);
-
-    // Broadcast compatibility aliases across the room
-    if (eventName === 'player:sold') {
-      io.to(roomCode).emit('auction:sold', payload);
-      io.to(`room_${roomCode}`).emit('auction:sold', payload);
-      io.to(roomCode).emit('teams:updated', { teams: state.teams });
-      io.to(`room_${roomCode}`).emit('teams:updated', { teams: state.teams });
-    } else if (eventName === 'player:unsold') {
-      io.to(roomCode).emit('auction:unsold', payload);
-      io.to(`room_${roomCode}`).emit('auction:unsold', payload);
-    } else if (eventName === 'player:nominated') {
-      io.to(roomCode).emit('auction:nominated', payload);
-      io.to(`room_${roomCode}`).emit('auction:nominated', payload);
-    } else if (eventName === 'bid:accepted') {
-      io.to(roomCode).emit('auction:bid', payload);
-      io.to(`room_${roomCode}`).emit('auction:bid', payload);
-    }
   });
 
   io.on('connection', (socket: Socket) => {
@@ -47,8 +36,13 @@ export function setupSocketHandler(io: SocketIOServer) {
       ) => {
         try {
           const room = engine.createRoom(data.hostId, data.hostName, socket.id, data.settings);
+          socketSessions.set(socket.id, {
+            roomCode: room.roomCode,
+            userId: data.hostId,
+            role: 'AUCTIONEER',
+            franchiseCode: null,
+          });
           socket.join(room.roomCode);
-          socket.join(`room_${room.roomCode}`);
           if (callback) callback({ success: true, roomCode: room.roomCode });
         } catch (err: unknown) {
           const message = err instanceof Error ? err.message : 'Failed to create room';
@@ -58,15 +52,24 @@ export function setupSocketHandler(io: SocketIOServer) {
     );
 
     // 1b. Universal Room Subscribe (Zero refresh required for Spectators & Viewers)
-    socket.on('room:subscribe', (data: { roomCode: string; userId?: string }) => {
+    socket.on('room:subscribe', (data: { roomCode: string; userId?: string; skipInitialSync?: boolean }) => {
       if (!data?.roomCode) return;
       const roomCode = data.roomCode.trim().toUpperCase();
+      if (data.userId) {
+        const existing = socketSessions.get(socket.id);
+        socketSessions.set(socket.id, {
+          roomCode,
+          userId: data.userId,
+          role: existing?.role,
+          franchiseCode: existing?.franchiseCode,
+        });
+      }
       socket.join(roomCode);
-      socket.join(`room_${roomCode}`);
-      const room = engine.getRoom(roomCode);
-      if (room) {
-        socket.emit('state:sync', room);
-        socket.emit('teams:updated', { teams: room.teams });
+      if (!data.skipInitialSync) {
+        const room = engine.getRoom(roomCode);
+        if (room) {
+          socket.emit('state:sync', room);
+        }
       }
     });
 
@@ -85,9 +88,7 @@ export function setupSocketHandler(io: SocketIOServer) {
       ) => {
         const roomCode = (data.roomCode || '').trim().toUpperCase();
         if (roomCode) {
-          // Immediately join universal broadcast channels so socket never misses events
           socket.join(roomCode);
-          socket.join(`room_${roomCode}`);
         }
 
         const result = await engine.joinRoom(
@@ -103,31 +104,31 @@ export function setupSocketHandler(io: SocketIOServer) {
           const room = engine.getRoom(roomCode);
           if (room) {
             socket.emit('state:sync', room);
-            socket.emit('teams:updated', { teams: room.teams });
           }
           if (callback) callback({ success: false, error: result.error });
           return;
         }
 
-        // If user is already on a franchise, join team room as well
+        // Record authoritative socket session mapping for instant disconnect cleanup
+        socketSessions.set(socket.id, {
+          roomCode,
+          userId: result.user.id,
+          franchiseCode: result.user.franchiseCode ?? null,
+          role: result.user.role,
+        });
+
+        // If user is on a franchise, join private team chat channel
         if (result.user.franchiseCode) {
           socket.join(`room_${roomCode}_team_${result.user.franchiseCode}`);
-          socket.join(`${roomCode}_team_${result.user.franchiseCode}`);
         }
 
-        // Direct state sync to ensure client immediately hydrates without delay
-        socket.emit('state:sync', result.room);
-        socket.emit('teams:updated', { teams: result.room.teams });
+        // Only send full state:sync directly when caller has no callback; otherwise callback delivers it
+        if (!callback) {
+          socket.emit('state:sync', result.room);
+        }
 
-        // Immediate authoritative lobby synchronization to ALL connected peers in the room
-        io.to(roomCode).emit('lobby:state_updated', { room: result.room, user: result.user });
-        io.to(`room_${roomCode}`).emit('lobby:state_updated', { room: result.room, user: result.user });
-        io.to(roomCode).emit('room:participants_updated', { users: result.room.users, room: result.room });
-        io.to(`room_${roomCode}`).emit('room:participants_updated', { users: result.room.users, room: result.room });
-        io.to(roomCode).emit('state:sync', result.room);
-        io.to(`room_${roomCode}`).emit('state:sync', result.room);
-        io.to(roomCode).emit('teams:updated', { teams: result.room.teams });
-        io.to(`room_${roomCode}`).emit('teams:updated', { teams: result.room.teams });
+        // Broadcast lightweight participant update to OTHER peers in the room (not full 188-player state)
+        socket.to(roomCode).emit('participants:updated', { users: result.room.users });
 
         if (callback) {
           callback({
@@ -187,11 +188,11 @@ export function setupSocketHandler(io: SocketIOServer) {
       }
     );
 
-    // 2f. Battlefield Bid: Auctioneer logs verbal/voice bid for one of the 2 active contenders
+    // 2f. Battlefield Bid: Auctioneer logs verbal/voice bid (auto-alternates if teamCode omitted)
     socket.on(
       'auction:battlefieldBid',
       async (
-        data: { roomCode: string; auctioneerId: string; teamCode: FranchiseCode; incrementLakhs?: number },
+        data: { roomCode: string; auctioneerId: string; teamCode?: FranchiseCode; incrementLakhs?: number },
         callback?: (res: { success: boolean; error?: string }) => void
       ) => {
         const res = await engine.battlefieldBid(
@@ -236,11 +237,21 @@ export function setupSocketHandler(io: SocketIOServer) {
         }
 
         if (res.success) {
+          socketSessions.set(socket.id, {
+            roomCode,
+            userId: data.userId,
+            role: data.role,
+            franchiseCode: data.franchiseCode ?? null,
+          });
           const updatedRoom = engine.getRoomState(roomCode);
           if (updatedRoom) {
-            io.to(`room_${roomCode}`).emit('lobby:state_updated', { room: updatedRoom });
-            io.to(`room_${roomCode}`).emit('room:participants_updated', { users: updatedRoom.users, room: updatedRoom });
-            io.to(`room_${roomCode}`).emit('state:sync', updatedRoom);
+            io.to(roomCode).emit('state:patch', {
+              users: updatedRoom.users,
+              auctioneerId: updatedRoom.auctioneerId,
+              handRaiseQueue: updatedRoom.handRaiseQueue,
+              battlefield: updatedRoom.battlefield,
+              lastActionMessage: updatedRoom.lastActionMessage,
+            });
           }
         }
 
@@ -303,8 +314,23 @@ export function setupSocketHandler(io: SocketIOServer) {
         data: { roomCode: string; userId: string },
         callback?: (res: { success: boolean }) => void
       ) => {
-        const res = engine.leaveRoom(data.roomCode, data.userId);
-        socket.leave(`room_${data.roomCode.toUpperCase()}`);
+        const code = (data.roomCode || '').trim().toUpperCase();
+        const session = socketSessions.get(socket.id);
+        socketSessions.delete(socket.id);
+        const res = engine.leaveRoom(code, data.userId);
+        if (code) {
+          socket.leave(code);
+          if (session?.franchiseCode) {
+            socket.leave(`room_${code}_team_${session.franchiseCode}`);
+          }
+          io.to(code).emit('room:participant_camera', {
+            userId: data.userId,
+            userName: '',
+            role: session?.role || 'SPECTATOR',
+            franchiseCode: session?.franchiseCode || null,
+            isCameraActive: false,
+          });
+        }
         if (callback) callback(res);
       }
     );
@@ -391,6 +417,23 @@ export function setupSocketHandler(io: SocketIOServer) {
       }
     );
 
+    socket.on(
+      'room:set_pbks_refund',
+      async (
+        data: { roomCode: string; requesterId?: string; refunded: boolean },
+        callback?: (res: { success: boolean; error?: string }) => void
+      ) => {
+        const res = engine.setPbksJansenRefund(data.roomCode, data.requesterId || '', !!data.refunded);
+        if (res.success && data.roomCode) {
+          const room = engine.getRoomState(data.roomCode);
+          if (room) {
+            await persistRoomState(room).catch(console.warn);
+          }
+        }
+        if (callback) callback(res);
+      }
+    );
+
     // 5b. Start Next Set (SET_COMPLETE -> IN_SET on Set X+1, draws first random player)
     socket.on(
       'auction:next_set',
@@ -400,6 +443,47 @@ export function setupSocketHandler(io: SocketIOServer) {
       ) => {
         const actorId = data.requesterId || data.auctioneerId || '';
         const res = engine.startNextSet(data.roomCode, actorId);
+        if (callback) callback(res);
+      }
+    );
+
+    // 5c. Post-Auction Unsold Round Workflow (Auctioneer Only)
+    socket.on(
+      'auction:open_unsold_shortlist',
+      (
+        data: { roomCode: string; requesterId?: string; auctioneerId?: string },
+        callback?: (res: { success: boolean; error?: string }) => void
+      ) => {
+        const actorId = data.requesterId || data.auctioneerId || '';
+        const res = engine.openUnsoldShortlist(data.roomCode, actorId);
+        if (callback) callback(res);
+      }
+    );
+
+    socket.on(
+      'auction:start_unsold_round',
+      (
+        data: { roomCode: string; requesterId?: string; auctioneerId?: string; playerIds: string[] },
+        callback?: (res: { success: boolean; error?: string; player?: Player }) => void
+      ) => {
+        const actorId = data.requesterId || data.auctioneerId || '';
+        const res = engine.startUnsoldRound(data.roomCode, actorId, data.playerIds || []);
+        if (callback) callback(res);
+      }
+    );
+
+    socket.on(
+      'auction:conclude',
+      async (
+        data: { roomCode: string; requesterId?: string; auctioneerId?: string },
+        callback?: (res: { success: boolean; error?: string }) => void
+      ) => {
+        const actorId = data.requesterId || data.auctioneerId || '';
+        const res = engine.concludeAuction(data.roomCode, actorId);
+        const room = engine.getRoomState(data.roomCode);
+        if (room) {
+          await persistRoomState(room).catch(console.warn);
+        }
         if (callback) callback(res);
       }
     );
@@ -744,7 +828,7 @@ export function setupSocketHandler(io: SocketIOServer) {
 
         const roomCode = message.roomCode.toUpperCase();
         if (message.channel === 'GLOBAL') {
-          io.to(`room_${roomCode}`).emit('chat:message', message);
+          io.to(roomCode).emit('chat:message', message);
         } else {
           // Private Team Group
           io.to(`room_${roomCode}_team_${message.channel}`).emit('chat:message', message);
@@ -768,13 +852,102 @@ export function setupSocketHandler(io: SocketIOServer) {
       }) => {
         if (!data.roomCode) return;
         const roomCode = data.roomCode.toUpperCase();
-        io.to(`room_${roomCode}`).emit('room:participant_camera', data);
+        io.to(roomCode).emit('room:participant_camera', data);
       }
     );
 
-    // 13. Disconnect
+    // 12b. Real-Time Live Emoji Reactions (300ms per-socket rate limit)
+    socket.on(
+      'auction:reaction',
+      (data: {
+        roomCode: string;
+        userId?: string;
+        emoji: string;
+        senderName: string;
+        franchiseCode?: FranchiseCode | null;
+        role?: string;
+      }) => {
+        if (!data?.roomCode || !data?.emoji) return;
+        const now = Date.now();
+        const prev = lastReactionAt.get(socket.id) || 0;
+        if (now - prev < 300) return;
+        lastReactionAt.set(socket.id, now);
+
+        const roomCode = data.roomCode.trim().toUpperCase();
+        const session = socketSessions.get(socket.id);
+        const payload = {
+          id: `rx_${now}_${Math.random().toString(36).slice(2, 6)}`,
+          roomCode,
+          userId: session?.userId || data.userId || '',
+          emoji: String(data.emoji).slice(0, 8),
+          senderName: String(data.senderName || 'Participant').slice(0, 40),
+          franchiseCode: data.franchiseCode ?? session?.franchiseCode ?? null,
+          role: data.role || session?.role || 'SPECTATOR',
+          timestamp: now,
+        };
+        io.to(roomCode).emit('auction:reaction', payload);
+      }
+    );
+
+    // 12c. Franchise Playing XI Drag-and-Drop Sync
+    socket.on(
+      'squad:update_xi',
+      (
+        data: {
+          roomCode: string;
+          franchiseCode: FranchiseCode;
+          playingXiIds: string[];
+          captainId?: string | null;
+          wicketKeeperId?: string | null;
+          impactPlayerId?: string | null;
+        },
+        callback?: (res: { success: boolean; error?: string }) => void
+      ) => {
+        if (!data?.roomCode || !data?.franchiseCode || !Array.isArray(data.playingXiIds)) {
+          if (callback) callback({ success: false, error: 'Invalid Playing XI payload' });
+          return;
+        }
+        const roomCode = data.roomCode.trim().toUpperCase();
+        const session = socketSessions.get(socket.id);
+        if (
+          session?.franchiseCode &&
+          session.role !== 'AUCTIONEER' &&
+          session.franchiseCode !== data.franchiseCode
+        ) {
+          if (callback) callback({ success: false, error: 'Unauthorized franchise update' });
+          return;
+        }
+
+        const payload = {
+          roomCode,
+          franchiseCode: data.franchiseCode,
+          playingXiIds: data.playingXiIds.slice(0, 11),
+          captainId: data.captainId || null,
+          wicketKeeperId: data.wicketKeeperId || null,
+          impactPlayerId: data.impactPlayerId || null,
+          updatedAt: Date.now(),
+        };
+        io.to(roomCode).emit('squad:xi_updated', payload);
+        if (callback) callback({ success: true });
+      }
+    );
+
+    // 13. Disconnect — Immediate removal & room-wide broadcast
     socket.on('disconnect', () => {
-      engine.disconnectUser(socket.id);
+      lastReactionAt.delete(socket.id);
+      const session = socketSessions.get(socket.id);
+      socketSessions.delete(socket.id);
+      engine.disconnectUser(socket.id, session?.roomCode, session?.userId);
+      if (session?.roomCode && session?.userId) {
+        const code = session.roomCode.toUpperCase();
+        io.to(code).emit('room:participant_camera', {
+          userId: session.userId,
+          userName: '',
+          role: session.role || 'SPECTATOR',
+          franchiseCode: session.franchiseCode || null,
+          isCameraActive: false,
+        });
+      }
     });
   });
 }

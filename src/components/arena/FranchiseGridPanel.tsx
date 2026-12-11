@@ -7,6 +7,7 @@ import { FRANCHISES, FRANCHISE_LIST } from '@/data/franchises';
 import { FranchiseCode, RoomUser } from '@/types/auction';
 import { FranchiseLogo } from '@/components/common/FranchiseLogo';
 import { AudioEqualizer } from '@/components/common/AudioEqualizer';
+import { formatIndianCurrency } from '@/lib/utils';
 import { SquadDrawer } from './SquadDrawer';
 
 interface FranchiseGridPanelProps {
@@ -43,12 +44,26 @@ export const FranchiseGridPanel: React.FC<FranchiseGridPanelProps> = ({
     };
     if (!room?.users) return map;
     Object.values(room.users).forEach((u) => {
-      if (u.franchiseCode && map[u.franchiseCode]) {
+      if (u.isOnline && u.franchiseCode && map[u.franchiseCode]) {
         map[u.franchiseCode].push(u);
       }
     });
     return map;
   }, [room?.users]);
+
+  // Quick lookup for active hand-raised rank or battlefield status by franchise
+  const handRaiseByTeam = useMemo(() => {
+    const map: Partial<Record<FranchiseCode, { label: string; inBattlefield: boolean }>> = {};
+    room?.battlefield?.contenders?.forEach((c) => {
+      map[c.teamCode] = { label: `⚔️ #${c.sequenceOrder}`, inBattlefield: true };
+    });
+    room?.handRaiseQueue?.forEach((q, idx) => {
+      if (!map[q.teamCode]) {
+        map[q.teamCode] = { label: `✋ #${idx + 1}`, inBattlefield: false };
+      }
+    });
+    return map;
+  }, [room?.battlefield?.contenders, room?.handRaiseQueue]);
 
   if (!room) return null;
 
@@ -78,29 +93,34 @@ export const FranchiseGridPanel: React.FC<FranchiseGridPanelProps> = ({
     };
   }
 
+  const maxSquadSize = room.settings?.maxSquadSize || 25;
+
   return (
     <>
-      <div className="h-full bg-[#080F32]/90 border border-amber-500/30 rounded-2xl p-3 flex flex-col gap-2.5 shadow-2xl backdrop-blur-xl overflow-hidden">
+      <div className="h-full ipl-broadcast-panel rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2 overflow-hidden">
         {/* Compact Broadcast Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-2 shrink-0">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-2 shrink-0">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-amber-400" />
-            <h3 className="font-display font-black text-xs sm:text-sm tracking-wider uppercase text-white">
+            <Shield className="w-4 h-4 text-[#A67C23]" />
+            <h3 className="font-display font-black text-xs sm:text-sm tracking-wider uppercase text-[#0B1437]">
               10 IPL Franchises
             </h3>
           </div>
-          <span className="text-[10px] text-slate-400 font-sans hidden sm:inline">
-            Hover for roster • Click for squad
+          <span className="text-[10px] text-[#475569] font-display font-semibold uppercase tracking-wider hidden sm:inline">
+            Hover roster • Tap squad
           </span>
         </div>
 
-        {/* Minimalist 2x5 Grid: ONLY Logo + Team Name (+ Active Speaker Green Ring) */}
-        <div className="flex-1 min-h-0 grid grid-cols-2 gap-2.5 auto-rows-fr">
+        {/* Responsive 10-Team Broadcast Grid: 2 cols mobile (360px+), 5 cols tablet, 2 cols desktop */}
+        <div className="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-2 gap-2 auto-rows-fr">
           {FRANCHISE_LIST.map((franchise) => {
             const team = room.teams[franchise.code];
             if (!team) return null;
 
             const isSpeaking = speakingFranchises.has(franchise.code);
+            const isHighest = room.highestBidderTeam === franchise.code;
+            const handRaise = handRaiseByTeam[franchise.code];
+            const memberCount = participantsByTeam[franchise.code]?.length || 0;
 
             return (
               <button
@@ -129,36 +149,75 @@ export const FranchiseGridPanel: React.FC<FranchiseGridPanelProps> = ({
                   })
                 }
                 onBlur={() => setHoveredCard(null)}
-                className={`relative text-left rounded-xl border px-3 py-2 transition-all duration-200 flex items-center gap-3 overflow-hidden cursor-pointer group min-w-0 ${
+                style={{
+                  borderWidth: '2px',
+                  borderStyle: 'solid',
+                  borderColor: isSpeaking ? '#10B981' : franchise.primaryColor,
+                }}
+                className={`relative text-left rounded-xl px-2 py-2 sm:px-2.5 transition-all duration-200 flex items-center justify-between gap-1.5 overflow-hidden cursor-pointer group min-w-0 min-h-[58px] shadow-sm ${
                   isSpeaking
-                    ? 'bg-emerald-950/45 border-emerald-400 ring-2 ring-emerald-400 shadow-[0_0_16px_rgba(52,211,153,0.7)]'
-                    : 'bg-[#050922]/90 border-white/10 hover:border-amber-400/50 hover:bg-[#0B1545]'
+                    ? 'bg-emerald-50 ring-2 ring-emerald-400 shadow-[0_0_14px_rgba(16,185,129,0.28)]'
+                    : isHighest
+                    ? 'bg-[#FAF7EF] ring-1 ring-[#C59B38] shadow-md'
+                    : 'bg-white hover:bg-slate-50'
                 }`}
               >
-                {/* Franchise Color Accent Edge Bar */}
-                <div
-                  className="absolute left-0 top-0 bottom-0 w-1"
-                  style={{ backgroundColor: isSpeaking ? '#34D399' : franchise.primaryColor }}
-                />
+                {/* Left: Crest + Code + Slots/Members */}
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                  <div className="relative shrink-0">
+                    <FranchiseLogo code={franchise.code} size="sm" />
+                    {isSpeaking && (
+                      <span
+                        className="absolute -top-1 -right-1 flex h-2.5 w-2.5"
+                        title="Franchise participant speaking live"
+                      >
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)] border border-white" />
+                      </span>
+                    )}
+                  </div>
 
-                {/* Team Logo */}
-                <div className="relative shrink-0 ml-1">
-                  <FranchiseLogo code={franchise.code} size="md" />
-                  {isSpeaking && (
-                    <span
-                      className="absolute -top-1 -right-1 flex h-2.5 w-2.5"
-                      title="Franchise participant speaking live"
-                    >
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] border border-slate-950" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1">
+                      <span className="font-display font-black text-xs sm:text-sm text-[#0B1437] group-hover:text-[#8A6518] transition tracking-wide leading-none truncate">
+                        {franchise.code}
+                      </span>
+                      {memberCount > 0 && (
+                        <span className="text-[9px] font-mono text-emerald-700 font-bold leading-none">
+                          •{memberCount}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[10px] font-mono font-bold text-[#475569] tabular-nums block mt-0.5 leading-none">
+                      SLOTS: {team.squad.length}/{maxSquadSize}
                     </span>
-                  )}
+                  </div>
                 </div>
 
-                {/* Team Name Only */}
-                <span className="font-display font-black text-sm sm:text-base text-white group-hover:text-amber-300 transition tracking-wide leading-tight truncate min-w-0">
-                  {franchise.shortName}
-                </span>
+                {/* Right: Purse + Active Hand Raise Badge */}
+                <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
+                  <span className="text-[9px] font-display font-bold text-[#475569] uppercase tracking-wider leading-none">
+                    PURSE LEFT
+                  </span>
+                  <span className="font-display font-black text-xs sm:text-sm text-[#0B1437] tabular-nums leading-none">
+                    {formatIndianCurrency(team.remainingPurse)}
+                  </span>
+                  {handRaise ? (
+                    <span
+                      className={`text-[9px] font-display font-black px-1.5 py-0.2 rounded leading-tight uppercase ${
+                        handRaise.inBattlefield
+                          ? 'bg-emerald-600 text-white'
+                          : 'ipl-gold-gradient text-[#0B1437]'
+                      }`}
+                    >
+                      {handRaise.label}
+                    </span>
+                  ) : isHighest ? (
+                    <span className="text-[8px] font-display font-black px-1.5 py-0.2 rounded ipl-gold-gradient border border-[#C59B38] text-[#0B1437] uppercase leading-tight">
+                      TOP
+                    </span>
+                  ) : null}
+                </div>
               </button>
             );
           })}
@@ -169,28 +228,28 @@ export const FranchiseGridPanel: React.FC<FranchiseGridPanelProps> = ({
       {hoveredCard && hoveredFranchise && popoverStyle && (
         <div
           style={popoverStyle}
-          className="pointer-events-none bg-[#070D28]/95 border-2 border-amber-400/60 rounded-xl p-3 shadow-[0_14px_40px_rgba(0,0,0,0.85)] backdrop-blur-xl animate-in fade-in duration-100"
+          className="hidden md:block pointer-events-none bg-white border-2 border-[#DFC98E] rounded-xl p-3 shadow-[0_14px_36px_rgba(11,20,55,0.16)] backdrop-blur-xl animate-in fade-in duration-100 text-[#0B1437]"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 mb-2">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-2">
             <div className="flex items-center gap-2 min-w-0">
               <FranchiseLogo code={hoveredFranchise.code} size="xs" />
               <div className="min-w-0">
-                <span className="font-display font-black text-xs text-amber-300 uppercase tracking-wider block truncate">
+                <span className="font-display font-black text-xs text-[#0B1437] uppercase tracking-wider block truncate">
                   {hoveredFranchise.name}
                 </span>
-                <span className="text-[10px] text-slate-400 font-sans block">
+                <span className="text-[10px] text-[#475569] font-sans block">
                   Franchise Representatives
                 </span>
               </div>
             </div>
-            <span className="bg-slate-900 text-slate-300 border border-white/10 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">
+            <span className="bg-slate-100 text-[#0B1437] border border-slate-200 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">
               {hoveredParticipants.length}
             </span>
           </div>
 
           {hoveredParticipants.length === 0 ? (
-            <div className="py-2 text-center text-[11px] text-slate-400 italic flex items-center justify-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-slate-500" />
+            <div className="py-2 text-center text-[11px] text-[#475569] italic flex items-center justify-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-slate-400" />
               <span>No participants assigned yet</span>
             </div>
           ) : (
@@ -203,18 +262,18 @@ export const FranchiseGridPanel: React.FC<FranchiseGridPanelProps> = ({
                     key={member.id}
                     className={`flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-xs border ${
                       isMemberSpeaking
-                        ? 'bg-emerald-950/60 border-emerald-400/60 text-emerald-200'
-                        : 'bg-[#050922]/80 border-white/5 text-slate-200'
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                        : 'bg-slate-50 border-slate-200 text-[#0B1437]'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span
                         className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                           isMemberSpeaking
-                            ? 'bg-emerald-400 animate-ping'
+                            ? 'bg-emerald-500 animate-ping'
                             : member.isOnline
-                            ? 'bg-emerald-400'
-                            : 'bg-slate-600'
+                            ? 'bg-emerald-500'
+                            : 'bg-slate-400'
                         }`}
                       />
                       <span className="font-semibold truncate">{member.name}</span>
@@ -223,12 +282,12 @@ export const FranchiseGridPanel: React.FC<FranchiseGridPanelProps> = ({
                     <div className="flex items-center gap-1 shrink-0">
                       {isMemberAuctioneer && (
                         <span title="Currently Holding Auctioneer Gavel">
-                          <Gavel className="w-3 h-3 text-amber-400" />
+                          <Gavel className="w-3 h-3 text-[#A67C23]" />
                         </span>
                       )}
                       {member.teamRole === 'CAPTAIN' && (
                         <span title="Team Captain">
-                          <Crown className="w-3 h-3 text-amber-400" />
+                          <Crown className="w-3 h-3 text-[#A67C23]" />
                         </span>
                       )}
                       {isMemberSpeaking && <AudioEqualizer />}

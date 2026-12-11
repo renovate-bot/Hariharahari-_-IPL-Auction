@@ -59,76 +59,77 @@ export const TempAuctioneerModal: React.FC<TempAuctioneerModalProps> = ({ isOpen
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in">
-      <div className="bg-slate-900 border border-amber-500/40 rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#0B1437]/45 backdrop-blur-md animate-in fade-in">
+      <div className="bg-white border-2 border-[#DFC98E] rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden text-[#0B1437]">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-slate-200 bg-white flex items-center justify-between relative">
+          <div className="absolute inset-x-0 bottom-0 h-[2px] ipl-gold-line pointer-events-none" />
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow">
+            <div className="w-9 h-9 rounded-xl bg-white border border-[#DFC98E] flex items-center justify-center text-[#A67C23] shadow-sm">
               <Gavel className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-black text-white flex items-center gap-2">
+              <h3 className="text-base font-black text-[#0B1437] flex items-center gap-2">
                 <span>Deputy & Temporary Auctioneer</span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#475569]">
                 Designate a standby auctioneer or transfer gavel anytime
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
+            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#475569] hover:text-[#0B1437] transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Info Banner */}
-        <div className="px-5 py-3 bg-amber-500/10 border-b border-amber-500/20 text-xs text-amber-300 flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <div className="px-5 py-3 bg-[#FAF7EF] border-b border-[#DFC98E] text-xs text-[#8A6518] flex items-start gap-2.5">
+          <Sparkles className="w-4 h-4 text-[#A67C23] shrink-0 mt-0.5" />
           <p className="leading-relaxed">
             If you leave the auction or disconnect, the designated <strong>Deputy Auctioneer</strong> will automatically assume the gavel so the auction continues without delay.
           </p>
         </div>
 
         {successMsg && (
-          <div className="mx-5 mt-3 p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500 text-emerald-300 text-xs flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className="mx-5 mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs flex items-center gap-2">
+            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
         {errorMsg && (
-          <div className="mx-5 mt-3 p-2.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs">
+          <div className="mx-5 mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs">
             {errorMsg}
           </div>
         )}
 
         {/* Current Deputy Status */}
         {currentDeputy && (
-          <div className="mx-5 mt-3 p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+          <div className="mx-5 mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Crown className="w-4 h-4 text-amber-400" />
+              <Crown className="w-4 h-4 text-[#A67C23]" />
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Current Standby Deputy</span>
-                <span className="text-xs font-black text-white">{currentDeputy.name}</span>
+                <span className="text-[10px] uppercase font-bold text-[#475569] block">Current Standby Deputy</span>
+                <span className="text-xs font-black text-[#0B1437]">{currentDeputy.name}</span>
               </div>
             </div>
-            <span className="text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] font-black bg-[#FAF7EF] text-[#8A6518] border border-[#DFC98E] px-2 py-0.5 rounded-md">
               Active Standby
             </span>
           </div>
         )}
 
         {/* Members List */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-2.5">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+        <div className="flex-1 overflow-y-auto p-5 space-y-2.5 bg-[#F6F8FC]">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-[#475569] block">
             Connected Members ({onlineMembers.length})
           </label>
 
           {onlineMembers.length === 0 ? (
-            <div className="p-8 text-center bg-slate-950/50 rounded-xl border border-slate-800/80 text-slate-400 text-xs italic">
+            <div className="p-8 text-center bg-white rounded-xl border border-slate-200 text-[#475569] text-xs italic">
               No other members currently online in this session.
             </div>
           ) : (
@@ -139,10 +140,10 @@ export const TempAuctioneerModal: React.FC<TempAuctioneerModalProps> = ({ isOpen
               return (
                 <div
                   key={m.id}
-                  className={`p-3 rounded-xl border transition flex items-center justify-between gap-3 ${
+                  className={`p-3 rounded-xl border transition flex items-center justify-between gap-3 shadow-sm ${
                     isDeputy
-                      ? 'bg-amber-500/10 border-amber-500/40'
-                      : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                      ? 'bg-[#FAF7EF] border-[#C59B38]'
+                      : 'bg-white border-slate-200 hover:border-[#DFC98E]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -154,14 +155,14 @@ export const TempAuctioneerModal: React.FC<TempAuctioneerModalProps> = ({ isOpen
                     </div>
                     <div className="truncate">
                       <div className="flex items-center gap-1.5 truncate">
-                        <span className="text-xs font-black text-white truncate">{m.name}</span>
+                        <span className="text-xs font-black text-[#0B1437] truncate">{m.name}</span>
                         {isDeputy && (
-                          <span className="text-[9px] font-black bg-amber-500 text-slate-950 px-1 rounded shadow">
+                          <span className="text-[9px] font-black ipl-gold-gradient border border-[#C59B38] text-[#0B1437] px-1 rounded shadow-sm">
                             DEPUTY
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-slate-400 block truncate">
+                      <span className="text-[10px] text-[#475569] block truncate">
                         {team ? `${team.code} Table` : 'Spectator / Floor'}
                       </span>
                     </div>
@@ -172,7 +173,7 @@ export const TempAuctioneerModal: React.FC<TempAuctioneerModalProps> = ({ isOpen
                       <button
                         onClick={() => handleAppointDeputy(m.id, m.name)}
                         disabled={loadingId === m.id}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-[#0B1437] border border-slate-200 transition cursor-pointer"
                         title="Designate as temporary standby auctioneer if you leave"
                       >
                         Appoint Deputy
@@ -182,7 +183,7 @@ export const TempAuctioneerModal: React.FC<TempAuctioneerModalProps> = ({ isOpen
                     <button
                       onClick={() => handleTransferGavel(m.id, m.name)}
                       disabled={loadingId === m.id}
-                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition cursor-pointer flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-black ipl-gold-gradient border border-[#B45309] hover:brightness-105 text-[#0B1437] shadow-sm transition cursor-pointer flex items-center gap-1"
                       title="Transfer the live gavel to this user immediately"
                     >
                       <span>Pass Gavel</span>

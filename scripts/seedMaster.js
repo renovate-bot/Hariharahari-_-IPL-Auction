@@ -28,16 +28,25 @@ const retainedSquads = rawRetained.map(r => ({
   imageUrl: r.ImageUrl || undefined
 }));
 
-const auctionPool = rawPool.map(r => ({
-  name: String(r.Name || '').trim(),
-  role: r.Role || 'BAT',
-  country: String(r.Country || 'India').trim(),
-  isOverseas: String(r.IsOverseas).toLowerCase() === 'yes' || String(r.IsOverseas) === 'true',
-  basePrice: Number(r.BasePrice) || 20,
-  set: String(r.Set || 'Accelerated').trim(),
-  previousTeam: r.PreviousTeam || null,
-  imageUrl: r.ImageUrl || undefined
-}));
+const auctionPool = rawPool.map((r, idx) => {
+  const setCode = String(r.SetCode || r.Set || 'BA1').trim().toUpperCase();
+  const setNo = Number(r.SetNo || r.setNo) || idx + 1;
+  const isOverseas = String(r.IsOverseas).toLowerCase() === 'yes' || String(r.IsOverseas) === 'true';
+  return {
+    name: String(r.Name || '').trim(),
+    role: String(r.Role || 'BAT').trim().toUpperCase(),
+    country: String(r.Country || 'India').trim(),
+    isOverseas,
+    cappedStatus: String(r.CappedStatus || (isOverseas ? 'Capped' : 'Uncapped')).trim(),
+    basePrice: Number(r.BasePrice) || 30,
+    set: setCode,
+    setNo,
+    setCode,
+    isShortlisted: String(r.IsShortlisted || '').toLowerCase() === 'yes',
+    previousTeam: r.PreviousTeam || null,
+    imageUrl: r.ImageUrl || undefined,
+  };
+});
 
 const teamPurses = {};
 FRANCHISE_CODES.forEach(code => {

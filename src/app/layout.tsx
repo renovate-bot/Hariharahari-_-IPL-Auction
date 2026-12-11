@@ -1,10 +1,16 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { MiniLiveAuctionWidget } from '@/components/layout/MiniLiveAuctionWidget';
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
 export const metadata: Metadata = {
-  title: 'TATA IPL 2027 Live Auction Arena',
-  description: 'Authentic TATA IPL live television broadcast match center and real-time multiplayer auction arena.',
+  title: 'TATA IPL 2027 Live Auction Studio',
+  description: 'TATA IPL 2027 Live Television Broadcast Auction Stage.',
 };
 
 export default function RootLayout({
@@ -13,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark h-full">
+    <html lang="en" className="h-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -22,7 +28,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#070D26] text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
+      <body className="min-h-full flex flex-col font-sans bg-[#F6F8FC] text-[#0B1437] antialiased selection:bg-[#EAD7A8] selection:text-[#0B1437]">
         {children}
         <MiniLiveAuctionWidget />
       </body>

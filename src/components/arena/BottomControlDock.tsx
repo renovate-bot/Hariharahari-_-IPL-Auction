@@ -22,13 +22,14 @@ import {
   Users,
   ArrowRight,
   CheckCircle2,
+  Smile,
 } from 'lucide-react';
 import { useAuctionStore } from '@/store/auctionStore';
 import { FRANCHISE_LIST, FRANCHISES } from '@/data/franchises';
 import { FranchiseCode } from '@/types/auction';
 import { formatIndianCurrency } from '@/lib/utils';
 import { getNextBidAmount, validateBid } from '@/server/rules';
-import { getOrderedSetsForPool } from '@/lib/setUtils';
+import { getActiveQueuePlayersForRoom, getOrderedSetsForPool, isAcceleratedSet } from '@/lib/setUtils';
 import {
   startWebcamStream,
   startVirtualCamStream,
@@ -85,6 +86,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
     hammerUnsold,
     togglePauseAuction,
     simulateBid,
+    sendReaction,
   } = useAuctionStore();
 
   // Strict reactive role check: ONLY current room.auctioneerId holds Auctioneer controls
@@ -97,6 +99,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
   const [dockNotice, setDockNotice] = useState<string | null>(null);
   const [cameraLoading, setCameraLoading] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [isReactionOpen, setIsReactionOpen] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -192,21 +195,59 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
 
   const totalUnread = (unreadGlobalCount || 0) + (unreadTeamCount || 0);
 
+  const REACTION_OPTIONS = [
+    { emoji: '🔥', label: 'Bidding War' },
+    { emoji: '👏', label: 'Great Buy' },
+    { emoji: '😱', label: 'Shock' },
+    { emoji: '💸', label: 'Expensive' },
+    { emoji: '😂', label: 'Laugh' },
+    { emoji: '🚀', label: 'Skyrocket' },
+    { emoji: '🙌', label: 'Celebration' },
+    { emoji: '💯', label: '100%' },
+    { emoji: '🤩', label: 'Star Pick' },
+    { emoji: '🏏', label: 'Cricket' },
+    { emoji: '👑', label: 'Royalty' },
+    { emoji: '🎯', label: 'Target Hit' },
+    { emoji: '💪', label: 'Strong Squad' },
+    { emoji: '🎉', label: 'Party' },
+    { emoji: '❤️', label: 'Love It' },
+  ];
+
   return (
-    <footer className="h-16 bg-[#070D26]/95 border-t border-amber-500/30 backdrop-blur-xl px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-2xl relative">
-      {/* Championship Gold Border Glow Accent */}
-      <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-amber-400/40 to-transparent pointer-events-none" />
+    <footer className="fixed bottom-0 inset-x-0 z-40 lg:static bg-white/95 border-t border-slate-200 backdrop-blur-md px-2 sm:px-6 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:py-0 lg:h-16 flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 shrink-0 shadow-[0_-8px_28px_rgba(11,20,55,0.08)] text-[#0B1437]">
+      {/* Floating Emoji Reaction Picker Pill Bar */}
+      {isReactionOpen && (
+        <div className="fixed bottom-[88px] sm:bottom-[92px] lg:bottom-20 left-1/2 -translate-x-1/2 z-50 bg-white border border-slate-200 rounded-2xl sm:rounded-full px-2.5 py-1.5 shadow-[0_8px_28px_rgba(11,20,55,0.14)] text-[#0B1437] flex items-center flex-wrap sm:flex-nowrap justify-center gap-1 max-w-[94vw] overflow-x-auto no-scrollbar animate-in fade-in">
+          {REACTION_OPTIONS.map((rx) => (
+            <button
+              key={rx.emoji}
+              type="button"
+              onClick={() => {
+                sendReaction(rx.emoji);
+                setIsReactionOpen(false);
+              }}
+              className="min-w-[38px] min-h-[38px] rounded-full bg-slate-100 hover:bg-[#FAF7EF] border border-slate-200 hover:border-[#C59B38] flex items-center justify-center text-lg sm:text-xl transition transform hover:scale-110 cursor-pointer shrink-0"
+              title={rx.label}
+            >
+              {rx.emoji}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* White-Gold Border Glow Accent */}
+      <div className="absolute inset-x-0 top-0 h-[2px] ipl-gold-line pointer-events-none" />
 
       {/* LEFT GROUP: Media Controls (Mic, Camera, Virtual Cam) */}
-      <div data-tour="comms-dock" className="flex items-center gap-1.5 sm:gap-2">
+      <div data-tour="comms-dock" className="order-2 lg:order-1 flex items-center gap-1.5 sm:gap-2">
         {/* Mic Routing Toggle */}
-        <div className="flex items-center bg-[#050922] p-1 rounded-xl border border-white/10" suppressHydrationWarning>
+        <div className="flex items-center bg-white p-1 rounded-xl border border-slate-200 shadow-sm" suppressHydrationWarning>
           <button
             onClick={() => handleMicRoute('MUTED')}
-            className={`p-2 rounded-lg text-xs font-display font-bold transition flex items-center gap-1 cursor-pointer uppercase tracking-wider ${
+            className={`min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 py-2 rounded-lg text-xs font-display font-bold transition flex items-center justify-center gap-1 cursor-pointer uppercase tracking-wider ${
               micRoute === 'MUTED'
                 ? 'bg-rose-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white hover:bg-[#0E1A4A]'
+                : 'text-[#475569] hover:text-[#0B1437] hover:bg-slate-100'
             }`}
             title="Mute microphone"
           >
@@ -217,24 +258,24 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
           {!isAuctioneer && role === 'TEAM_MEMBER' && franchiseCode && (
             <button
               onClick={() => handleMicRoute('TEAM')}
-              className={`p-2 rounded-lg text-xs font-display font-bold transition flex items-center gap-1 cursor-pointer uppercase tracking-wider ${
+              className={`min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 py-2 rounded-lg text-xs font-display font-bold transition flex items-center justify-center gap-1 cursor-pointer uppercase tracking-wider ${
                 micRoute === 'TEAM'
                   ? 'bg-blue-600 text-white shadow-md ring-1 ring-blue-400'
-                  : 'text-slate-400 hover:text-white hover:bg-[#0E1A4A]'
+                  : 'text-[#475569] hover:text-[#0B1437] hover:bg-slate-100'
               }`}
               title="Speak in Private Team Huddle"
             >
-              <Users className="w-4 h-4 text-blue-300" />
+              <Users className="w-4 h-4 text-blue-600" />
               <span className="hidden md:inline">Huddle</span>
             </button>
           )}
 
           <button
             onClick={() => handleMicRoute('MAIN')}
-            className={`p-2 rounded-lg text-xs font-display font-black transition flex items-center gap-1 cursor-pointer uppercase tracking-wider ${
+            className={`min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 py-2 rounded-lg text-xs font-display font-black transition flex items-center justify-center gap-1 cursor-pointer uppercase tracking-wider ${
               micRoute === 'MAIN'
-                ? 'ipl-gold-gradient text-slate-950 shadow-md animate-pulse'
-                : 'text-slate-400 hover:text-white hover:bg-[#0E1A4A]'
+                ? 'ipl-gold-gradient text-[#0B1437] border border-[#C59B38] shadow-md animate-pulse'
+                : 'text-[#475569] hover:text-[#0B1437] hover:bg-slate-100'
             }`}
             title="Speak on Main Stage (All Teams Hear)"
           >
@@ -247,32 +288,51 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         <button
           onClick={handleCameraToggle}
           disabled={cameraLoading}
-          className={`p-2.5 rounded-xl text-xs font-display font-bold flex items-center gap-1.5 transition border cursor-pointer uppercase tracking-wider ${
+          className={`min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 py-2 rounded-xl text-xs font-display font-bold flex items-center justify-center gap-1.5 transition border cursor-pointer uppercase tracking-wider shadow-sm ${
             isCameraActive
               ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500 shadow-md'
-              : 'bg-[#050922] hover:bg-[#0E1A4A] text-slate-300 border-white/10'
+              : 'bg-white hover:bg-slate-100 text-[#0B1437] border-slate-200'
           }`}
           title={isCameraActive ? 'Turn Camera Off' : 'Turn Camera On (Webcam)'}
         >
-          {isCameraActive ? <Video className="w-4 h-4 text-white" /> : <VideoOff className="w-4 h-4 text-slate-400" />}
+          {isCameraActive ? <Video className="w-4 h-4 text-white" /> : <VideoOff className="w-4 h-4 text-[#475569]" />}
           <span className="hidden lg:inline">{isCameraActive ? 'Cam ON' : 'Cam OFF'}</span>
         </button>
 
         {/* Studio Virtual Cam */}
         <button
           onClick={handleVirtualCam}
-          className="p-2.5 rounded-xl text-xs font-display font-bold bg-[#050922] hover:bg-[#0E1A4A] text-amber-300 border border-amber-500/30 transition flex items-center gap-1 cursor-pointer hidden sm:flex uppercase tracking-wider"
+          className="min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] px-2.5 py-2 rounded-xl text-xs font-display font-bold bg-white hover:bg-[#FAF7EF] text-[#8A6518] border border-slate-200 hover:border-[#DFC98E] shadow-sm transition hidden sm:flex items-center justify-center gap-1 cursor-pointer uppercase tracking-wider"
           title="Switch to Animated Studio Virtual Cam"
         >
-          <Sparkles className="w-4 h-4 text-amber-400" />
+          <Sparkles className="w-4 h-4 text-[#A67C23]" />
           <span className="hidden lg:inline">Studio Cam</span>
+        </button>
+
+        {/* Live Emoji Reaction Picker Trigger */}
+        <button
+          type="button"
+          onClick={() => setIsReactionOpen((v) => !v)}
+          className={`min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] px-2 rounded-xl text-xs font-display font-bold flex items-center justify-center gap-1 transition border cursor-pointer uppercase tracking-wider shadow-sm ${
+            isReactionOpen
+              ? 'ipl-gold-gradient text-[#0B1437] border-[#C59B38] shadow-md'
+              : 'bg-white hover:bg-[#FAF7EF] text-[#0B1437] border-slate-200 hover:border-[#DFC98E]'
+          }`}
+          title="Send Live Broadcast Emoji Reaction"
+        >
+          <Smile className="w-4 h-4 text-[#A67C23]" />
+          <span className="hidden xl:inline">React</span>
         </button>
       </div>
 
-      {/* CENTER GROUP: Primary Auction Action */}
-      <div data-tour="primary-action" className="flex items-center gap-2 font-display relative" suppressHydrationWarning>
+      {/* CENTER GROUP: Primary Auction Action (Full-width Thumb Zone on Mobile) */}
+      <div
+        data-tour="primary-action"
+        className="order-1 lg:order-2 w-full lg:w-auto flex items-center justify-center gap-1.5 sm:gap-2 font-display relative overflow-x-auto no-scrollbar"
+        suppressHydrationWarning
+      >
         {dockNotice && (
-          <div className="absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap bg-rose-950/95 border border-rose-500 text-rose-200 text-xs font-sans px-3 py-1.5 rounded-lg shadow-xl z-50">
+          <div className="absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap bg-rose-50 border border-rose-300 text-rose-700 text-xs font-sans px-3 py-1.5 rounded-lg shadow-xl z-50">
             {dockNotice}
           </div>
         )}
@@ -292,20 +352,20 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                   }
                 }}
                 disabled={isSkipping}
-                className="bg-[#070D26] hover:bg-[#0E1A4A] text-slate-300 border border-white/15 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center gap-1.5 transition cursor-pointer uppercase tracking-wider"
+                className="min-h-[44px] min-w-[44px] sm:min-w-0 bg-slate-100 hover:bg-slate-200 text-[#0B1437] border border-slate-200 text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer uppercase tracking-wider shadow-sm"
                 title="Skip player and defer to later rounds"
               >
-                <SkipForward className="w-4 h-4 text-amber-400" />
+                <SkipForward className="w-4 h-4 text-[#A67C23]" />
                 <span className="hidden md:inline">Skip</span>
               </button>
 
               {/* Pause / Resume */}
               <button
                 onClick={() => togglePauseAuction()}
-                className={`text-xs font-bold py-2.5 px-3 rounded-xl flex items-center gap-1.5 transition cursor-pointer border uppercase tracking-wider ${
+                className={`min-h-[44px] min-w-[44px] sm:min-w-0 text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer border uppercase tracking-wider shadow-sm ${
                   room?.isAuctionPaused
-                    ? 'ipl-gold-gradient text-slate-950 border-amber-400 animate-pulse font-black'
-                    : 'bg-[#070D26] text-slate-300 border-white/15 hover:bg-[#0E1A4A]'
+                    ? 'ipl-gold-gradient text-[#0B1437] border-[#C59B38] animate-pulse font-black'
+                    : 'bg-slate-100 text-[#0B1437] border-slate-200 hover:bg-slate-200'
                 }`}
                 title={room?.isAuctionPaused ? 'Resume live bidding' : 'Pause live bidding'}
               >
@@ -318,10 +378,10 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                 <button
                   onClick={handleResetBid}
                   disabled={isResettingBid}
-                  className="bg-[#070D26] hover:bg-amber-950/60 text-amber-300 border border-amber-500/40 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center gap-1.5 transition cursor-pointer uppercase tracking-wider disabled:opacity-50"
+                  className="min-h-[44px] min-w-[44px] sm:min-w-0 bg-white hover:bg-[#FAF7EF] text-[#8A6518] border border-[#DFC98E] text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer uppercase tracking-wider disabled:opacity-50 shadow-sm"
                   title="Reset active player's bid back to opening base price"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                  <RotateCcw className="w-3.5 h-3.5 text-[#A67C23]" />
                   <span className="hidden lg:inline">Reset Bid</span>
                 </button>
               )}
@@ -329,27 +389,27 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
               {/* Hammer UNSOLD */}
               <button
                 onClick={() => hammerUnsold()}
-                className="ipl-slant bg-rose-950/90 hover:bg-rose-900 text-rose-300 border border-rose-700 text-xs font-black py-2.5 px-4 flex items-center gap-1.5 transition cursor-pointer uppercase tracking-wider shadow-md"
+                className="ipl-slant min-h-[44px] bg-rose-600 hover:bg-rose-500 text-white border border-rose-500 text-xs font-black py-2 px-3.5 sm:px-4 flex items-center gap-1.5 transition cursor-pointer uppercase tracking-wider shadow-md shrink-0"
                 title="Hammer UNSOLD and pass player"
               >
-                <XCircle className="w-4 h-4 text-rose-400" />
+                <XCircle className="w-4 h-4 text-rose-100" />
                 <span>UNSOLD</span>
               </button>
 
               {/* Hammer SOLD (Opens Award Modal) */}
               <button
                 onClick={onOpenAwardModal}
-                className="ipl-slant bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600 hover:brightness-110 text-white font-black text-xs sm:text-sm py-2.5 px-5 flex items-center gap-2 shadow-xl shadow-emerald-950/40 transition transform hover:scale-105 cursor-pointer uppercase tracking-wider"
+                className="ipl-slant min-h-[44px] bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600 hover:brightness-110 text-white font-black text-xs sm:text-sm py-2 px-4 sm:px-5 flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-600/20 transition cursor-pointer uppercase tracking-wider shrink-0"
                 title="Hammer SOLD and award player to winning franchise"
               >
                 <Gavel className="w-4 h-4" />
-                <span>🔨 Hammer SOLD!</span>
+                <span>🔨 SOLD!</span>
               </button>
 
               {/* Solo Test Bid As Dropdown */}
-              <div className="hidden xl:flex items-center gap-1 bg-[#050922] border border-amber-500/30 px-2 py-1.5 rounded-xl">
-                <Zap className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider">Quick Bid:</span>
+              <div className="hidden xl:flex items-center gap-1 bg-slate-100 border border-slate-200 px-2 py-1.5 rounded-xl shadow-sm">
+                <Zap className="w-3.5 h-3.5 text-[#A67C23]" />
+                <span className="text-[10px] text-[#8A6518] font-bold uppercase tracking-wider">Quick Bid:</span>
                 <select
                   defaultValue=""
                   onChange={(e) => {
@@ -358,11 +418,11 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                       e.target.value = '';
                     }
                   }}
-                  className="bg-transparent text-slate-200 text-xs font-bold outline-none cursor-pointer uppercase font-display"
+                  className="bg-transparent text-[#0B1437] text-xs font-bold outline-none cursor-pointer uppercase font-display"
                 >
                   <option value="" disabled>Franchise...</option>
                   {FRANCHISE_LIST.map((f) => (
-                    <option key={f.code} value={f.code} className="bg-[#070D26] text-white">
+                    <option key={f.code} value={f.code} className="bg-white text-[#0B1437]">
                       {f.code} (+{formatIndianCurrency(nextBidAmount)})
                     </option>
                   ))}
@@ -372,10 +432,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
           ) : (
             /* Idle Stage Three-Stage Set Controls */
             (() => {
-              const activePoolPlayers =
-                room?.poolMode === 'SHORTLISTED'
-                  ? (room?.allPlayers || []).filter((p) => !!p.isShortlisted)
-                  : room?.allPlayers || [];
+              const activePoolPlayers = getActiveQueuePlayersForRoom(room);
               const orderedSets =
                 room?.orderedSets && room.orderedSets.length > 0
                   ? room.orderedSets
@@ -386,6 +443,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
               );
               const activeSet = orderedSets[setIdx] || null;
               const nextSet = setIdx + 1 < orderedSets.length ? orderedSets[setIdx + 1] : null;
+              const unsoldCount = (room?.allPlayers || []).filter((p) => p.status === 'UNSOLD').length;
               const auctionPhase =
                 room?.phase === 'COMPLETED'
                   ? 'AUCTION_COMPLETE'
@@ -404,7 +462,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                         }
                       }}
                       disabled={isDrawing || !activeSet}
-                      className="ipl-slant ipl-gold-gradient hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm py-2.5 px-6 flex items-center gap-2 shadow-lg shadow-amber-500/25 transition transform hover:scale-105 cursor-pointer uppercase tracking-wider disabled:opacity-40"
+                      className="ipl-slant min-h-[44px] ipl-gold-gradient hover:brightness-105 border border-[#C59B38] text-[#0B1437] font-black text-xs sm:text-sm py-2.5 px-5 sm:px-6 flex items-center gap-2 shadow-[0_6px_20px_rgba(197,155,56,0.2)] transition cursor-pointer uppercase tracking-wider disabled:opacity-40"
                     >
                       <Play className="w-4 h-4 fill-current" />
                       <span>
@@ -426,20 +484,45 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                         }
                       }}
                       disabled={isDrawing}
-                      className="ipl-slant bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm py-2.5 px-6 flex items-center gap-2 shadow-lg shadow-emerald-500/25 transition transform hover:scale-105 cursor-pointer uppercase tracking-wider disabled:opacity-40"
+                      className="ipl-slant min-h-[44px] bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 text-white font-black text-xs sm:text-sm py-2.5 px-5 sm:px-6 flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition cursor-pointer uppercase tracking-wider disabled:opacity-40"
                     >
                       <ArrowRight className="w-4 h-4" />
                       <span>
                         {isDrawing
                           ? `Opening Set ${nextSet.setNo}...`
+                          : isAcceleratedSet(nextSet)
+                          ? `START ACCELERATED SET ${nextSet.setNo} (${nextSet.setCode})`
                           : `START NEXT SET → SET ${nextSet.setNo} (${nextSet.setCode})`}
                       </span>
                     </button>
+                  ) : auctionPhase === 'MAIN_AUCTION_COMPLETE' ? (
+                    <div className="flex items-center gap-1.5">
+                      {unsoldCount > 0 && (
+                        <button
+                          onClick={() => useAuctionStore.getState().openUnsoldShortlist()}
+                          className="ipl-slant min-h-[44px] ipl-gold-gradient hover:brightness-105 border border-[#C59B38] text-[#0B1437] font-black text-xs py-2 px-4 flex items-center gap-1.5 shadow-sm transition cursor-pointer uppercase tracking-wider"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span>Unsold Round ({unsoldCount})</span>
+                        </button>
+                      )}
+                      <button
+                        onClick={() => onConcludeAuction?.()}
+                        className="ipl-slant min-h-[44px] bg-rose-600 hover:bg-rose-500 text-white font-black text-xs py-2 px-4 flex items-center gap-1.5 shadow-sm transition cursor-pointer uppercase tracking-wider"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>End Auction</span>
+                      </button>
+                    </div>
+                  ) : auctionPhase === 'UNSOLD_SHORTLIST' ? (
+                    <span className="text-xs font-display font-bold text-[#8A6518] uppercase tracking-wider px-3">
+                      Selecting Unsold Players...
+                    </span>
                   ) : auctionPhase === 'AUCTION_COMPLETE' ? (
                     <button
                       onClick={() => onConcludeAuction?.()}
                       disabled={room?.phase === 'COMPLETED'}
-                      className="ipl-slant ipl-gold-gradient hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm py-2.5 px-6 flex items-center gap-2 shadow-lg shadow-amber-500/25 transition transform hover:scale-105 cursor-pointer uppercase tracking-wider disabled:opacity-40"
+                      className="ipl-slant min-h-[44px] ipl-gold-gradient hover:brightness-105 border border-[#C59B38] text-[#0B1437] font-black text-xs sm:text-sm py-2.5 px-5 sm:px-6 flex items-center gap-2 shadow-[0_6px_20px_rgba(197,155,56,0.2)] transition cursor-pointer uppercase tracking-wider disabled:opacity-40"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>
@@ -457,7 +540,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                         }
                       }}
                       disabled={isDrawing || room?.phase === 'COMPLETED'}
-                      className="ipl-slant ipl-gold-gradient hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm py-2.5 px-6 flex items-center gap-2 shadow-lg shadow-amber-500/25 transition transform hover:scale-105 cursor-pointer uppercase tracking-wider disabled:opacity-40"
+                      className="ipl-slant min-h-[44px] ipl-gold-gradient hover:brightness-105 border border-[#C59B38] text-[#0B1437] font-black text-xs sm:text-sm py-2.5 px-5 sm:px-6 flex items-center gap-2 shadow-[0_6px_20px_rgba(197,155,56,0.2)] transition cursor-pointer uppercase tracking-wider disabled:opacity-40"
                     >
                       <Dice5 className="w-4 h-4" />
                       <span>
@@ -473,10 +556,10 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                   {auctionPhase === 'IN_SET' && (
                     <button
                       onClick={() => togglePauseAuction()}
-                      className={`text-xs font-bold py-2.5 px-3 rounded-xl flex items-center gap-1.5 transition cursor-pointer border uppercase tracking-wider ${
+                      className={`min-h-[44px] min-w-[44px] sm:min-w-0 text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer border uppercase tracking-wider shadow-sm ${
                         room?.isAuctionPaused
-                          ? 'ipl-gold-gradient text-slate-950 border-amber-400 animate-pulse font-black'
-                          : 'bg-[#070D26] text-slate-300 border-white/15 hover:bg-[#0E1A4A]'
+                          ? 'ipl-gold-gradient text-[#0B1437] border-[#C59B38] animate-pulse font-black'
+                          : 'bg-slate-100 text-[#0B1437] border-slate-200 hover:bg-slate-200'
                       }`}
                     >
                       {room?.isAuctionPaused ? <Play className="w-4 h-4 fill-current" /> : <Pause className="w-4 h-4" />}
@@ -492,9 +575,9 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Live Remaining Purse Pill */}
             {myTeamState && userFranchise && (
-              <div className="hidden md:flex flex-col text-right pr-3 border-r border-white/10">
-                <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider">{userFranchise.code} Purse</span>
-                <span className="text-sm font-black text-emerald-400 font-mono tabular-nums">
+              <div className="hidden md:flex flex-col text-right pr-3 border-r border-slate-200">
+                <span className="text-[10px] text-[#8A6518] font-bold uppercase tracking-wider">{userFranchise.code} Purse</span>
+                <span className="text-sm font-black text-emerald-700 font-mono tabular-nums">
                   {formatIndianCurrency(myTeamState.remainingPurse)}
                 </span>
               </div>
@@ -506,12 +589,12 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                 type="button"
                 onClick={handleToggleHand}
                 disabled={handBusy || !activePlayer || !!room?.isAuctionPaused}
-                className={`ipl-slant font-black text-xs sm:text-sm py-2.5 px-6 sm:px-8 flex items-center gap-2 shadow-xl transition transform cursor-pointer uppercase tracking-wider disabled:opacity-45 disabled:cursor-not-allowed ${
+                className={`ipl-slant min-h-[44px] w-full sm:w-auto font-black text-xs sm:text-sm py-2.5 px-5 sm:px-8 flex items-center justify-center gap-2 shadow-lg transition transform cursor-pointer uppercase tracking-wider disabled:opacity-45 disabled:cursor-not-allowed ${
                   isTeamInBattlefield
-                    ? 'bg-rose-600 hover:bg-rose-500 text-white ring-2 ring-rose-300 shadow-rose-500/40'
+                    ? 'bg-rose-600 hover:bg-rose-500 text-white ring-2 ring-rose-300 shadow-rose-500/30'
                     : isTeamInQueue
-                    ? 'ipl-gold-gradient text-slate-950 ring-2 ring-amber-300 shadow-amber-500/40 scale-[1.03]'
-                    : 'bg-[#070D26] hover:bg-[#0E1A4A] text-amber-300 border border-amber-500/50 hover:scale-[1.02]'
+                    ? 'ipl-gold-gradient text-[#0B1437] border border-[#C59B38] ring-2 ring-[#DFC98E] shadow-[0_6px_20px_rgba(197,155,56,0.28)] scale-[1.02]'
+                    : 'bg-white hover:bg-[#FAF7EF] text-[#8A6518] border-2 border-[#C59B38] shadow-sm'
                 }`}
                 title={
                   isTeamInBattlefield
@@ -541,7 +624,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                 )}
               </button>
             ) : (
-              <div className="px-4 py-2 rounded-xl bg-[#050922] border border-white/10 text-xs text-slate-300 uppercase tracking-wider">
+              <div className="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs text-[#475569] font-semibold uppercase tracking-wider">
                 {room?.auctionPhase === 'PRE_START'
                   ? 'Waiting for Auctioneer to Start Auction'
                   : 'Spectator Mode • Watching Live Stage'}
@@ -552,19 +635,19 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
       </div>
 
       {/* RIGHT GROUP: Drawers (Huddle, Teams & Purses, Chat) */}
-      <div className="flex items-center gap-2 font-display">
+      <div className="order-3 flex items-center gap-1.5 sm:gap-2 font-display">
         {/* Huddle Drawer Toggle Button (Only for franchise team members) */}
         {!isAuctioneer && role === 'TEAM_MEMBER' && franchiseCode && (
           <button
             onClick={() => setIsHuddleDrawerOpen(!isHuddleDrawerOpen)}
-            className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border cursor-pointer uppercase tracking-wider ${
+            className={`min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition border cursor-pointer uppercase tracking-wider shadow-sm ${
               isHuddleDrawerOpen
-                ? 'bg-blue-600 text-white border-blue-400 shadow-md ring-1 ring-blue-400'
-                : 'bg-[#050922] hover:bg-[#0E1A4A] text-slate-300 border-white/10'
+                ? 'bg-blue-600 text-white border-blue-500 shadow-md ring-1 ring-blue-300'
+                : 'bg-white hover:bg-slate-100 text-[#0B1437] border-slate-200'
             }`}
             title="Toggle Franchise Team Huddle Panel"
           >
-            <Users className="w-4 h-4 text-blue-400" />
+            <Users className={`w-4 h-4 ${isHuddleDrawerOpen ? 'text-white' : 'text-blue-600'}`} />
             <span className="hidden md:inline">Huddle</span>
           </button>
         )}
@@ -573,14 +656,14 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         <button
           data-tour="teams-drawer-btn"
           onClick={() => setIsTeamsDrawerOpen(!isTeamsDrawerOpen)}
-          className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border cursor-pointer uppercase tracking-wider ${
+          className={`min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition border cursor-pointer uppercase tracking-wider shadow-sm ${
             isTeamsDrawerOpen
-              ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow'
-              : 'bg-[#050922] hover:bg-[#0E1A4A] text-slate-300 border-white/10'
+              ? 'bg-[#FAF7EF] text-[#8A6518] border-[#C59B38] shadow'
+              : 'bg-white hover:bg-slate-100 text-[#0B1437] border-slate-200'
           }`}
           title="Toggle Teams & Purses Drawer"
         >
-          <Shield className="w-4 h-4 text-amber-400" />
+          <Shield className="w-4 h-4 text-[#A67C23]" />
           <span className="hidden md:inline">Teams</span>
         </button>
 
@@ -592,18 +675,18 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
             setIsChatDrawerOpen(nextState);
             if (nextState) resetUnreadChat();
           }}
-          className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border relative cursor-pointer uppercase tracking-wider ${
+          className={`min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition border relative cursor-pointer uppercase tracking-wider shadow-sm ${
             isChatDrawerOpen
-              ? 'bg-blue-500/20 text-blue-300 border-blue-500/50 shadow'
-              : 'bg-[#050922] hover:bg-[#0E1A4A] text-slate-300 border-white/10'
+              ? 'bg-blue-50 text-blue-700 border-blue-300 shadow'
+              : 'bg-white hover:bg-slate-100 text-[#0B1437] border-slate-200'
           }`}
           title="Toggle Live Comms & Team Chat"
         >
-          <MessageSquare className="w-4 h-4 text-blue-400" />
+          <MessageSquare className="w-4 h-4 text-blue-600" />
           <span className="hidden md:inline">Chat</span>
 
           {totalUnread > 0 && !isChatDrawerOpen && (
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black flex items-center justify-center animate-pulse">
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full ipl-gold-gradient border border-[#C59B38] text-[#0B1437] text-[9px] font-black flex items-center justify-center animate-pulse">
               {totalUnread}
             </span>
           )}

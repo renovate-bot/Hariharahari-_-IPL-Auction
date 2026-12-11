@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Layers, Star, Play, X, Sparkles, Lock, SlidersHorizontal } from 'lucide-react';
 import { AuctionPoolMode, Player } from '@/types/auction';
-import { getOrderedSetsForPool } from '@/lib/setUtils';
+import { applyAcceleratedGroupingForShortlist, getOrderedSetsForPool } from '@/lib/setUtils';
 
 export interface PoolLaunchModeModalProps {
   isOpen: boolean;
@@ -29,7 +29,9 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
   const shortlistedPlayers = allPlayers.filter((p) => !!p.isShortlisted);
   const fullSets = getOrderedSetsForPool(allPlayers);
   const shortlistedSets =
-    shortlistedPlayers.length > 0 ? getOrderedSetsForPool(shortlistedPlayers) : [];
+    shortlistedPlayers.length > 0
+      ? getOrderedSetsForPool(applyAcceleratedGroupingForShortlist(shortlistedPlayers))
+      : [];
 
   const canUseShortlisted = shortlistedPlayers.length > 0;
   const [selectedMode, setSelectedMode] = useState<AuctionPoolMode>(
@@ -52,71 +54,72 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-xl bg-[#091136] border-2 border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden text-slate-100">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#0B1437]/45 backdrop-blur-sm animate-in fade-in duration-150">
+      <div className="w-full max-w-xl bg-white border-2 border-[#DFC98E] rounded-2xl shadow-2xl overflow-hidden text-[#0B1437]">
         {/* Header */}
-        <div className="p-5 bg-[#050922] border-b border-amber-500/30 flex items-center justify-between">
+        <div className="p-5 bg-white border-b border-slate-200 flex items-center justify-between relative">
+          <div className="absolute inset-x-0 bottom-0 h-[2px] ipl-gold-line pointer-events-none" />
           <div>
-            <span className="text-[10px] font-display font-bold uppercase tracking-widest text-amber-400 block">
+            <span className="text-[10px] font-display font-bold uppercase tracking-widest text-[#8A6518] block">
               TATA IPL 2027 • POOL QUEUE SELECTION
             </span>
-            <h2 className="text-lg font-display font-black text-white uppercase tracking-wide flex items-center gap-2 mt-0.5">
-              <Sparkles className="w-5 h-5 text-amber-400" />
+            <h2 className="text-lg font-display font-black text-[#0B1437] uppercase tracking-wide flex items-center gap-2 mt-0.5">
+              <Sparkles className="w-5 h-5 text-[#A67C23]" />
               {title}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#475569] hover:text-[#0B1437] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Two Mode Cards */}
-        <div className="p-5 space-y-3">
+        <div className="p-5 space-y-3 bg-[#F6F8FC]">
           {/* Option 1: Full Uploaded List */}
           <button
             type="button"
             onClick={() => setSelectedMode('FULL')}
             className={`w-full text-left p-4 rounded-xl border-2 transition cursor-pointer flex items-start justify-between gap-3 ${
               effectiveMode === 'FULL'
-                ? 'bg-amber-500/10 border-amber-400 shadow-lg shadow-amber-500/15'
-                : 'bg-[#050922]/80 border-white/10 hover:border-amber-500/40'
+                ? 'bg-[#FAF7EF] border-[#C59B38] shadow-md'
+                : 'bg-white border-slate-200 hover:border-[#DFC98E]'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                   effectiveMode === 'FULL'
-                    ? 'bg-amber-400 text-slate-950 border-amber-300'
-                    : 'bg-slate-900 text-amber-400 border-white/10'
+                    ? 'ipl-gold-gradient text-[#0B1437] border-[#C59B38]'
+                    : 'bg-slate-100 text-[#A67C23] border-slate-200'
                 }`}
               >
                 <Layers className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-display font-black text-sm text-white uppercase tracking-wide">
+                  <span className="font-display font-black text-sm text-[#0B1437] uppercase tracking-wide">
                     Full Uploaded List
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-white border border-[#DFC98E] text-[#8A6518] text-[11px] font-bold">
                     All {allPlayers.length} Players
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                   Auctions every uploaded player across all {fullSets.length} sets in strict order (
-                  {fullSets[0]?.setCode || 'BA1'} → {fullSets[fullSets.length - 1]?.setCode || 'UAL9'}).
+                  {fullSets[0]?.setCode || 'BA1'} → {fullSets[fullSets.length - 1]?.setCode || 'ACC-USP'}).
                 </p>
               </div>
             </div>
             <div
               className={`w-5 h-5 rounded-full border-2 mt-1 shrink-0 flex items-center justify-center ${
-                effectiveMode === 'FULL' ? 'border-amber-400 bg-amber-400' : 'border-slate-600'
+                effectiveMode === 'FULL' ? 'border-[#C59B38] bg-[#C59B38]' : 'border-slate-300'
               }`}
             >
-              {effectiveMode === 'FULL' && <span className="w-2 h-2 rounded-full bg-slate-950" />}
+              {effectiveMode === 'FULL' && <span className="w-2 h-2 rounded-full bg-white" />}
             </div>
           </button>
 
@@ -124,10 +127,10 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
           <div
             className={`w-full rounded-xl border-2 transition ${
               !canUseShortlisted
-                ? 'bg-[#050922]/40 border-white/5'
+                ? 'bg-slate-100 border-slate-200'
                 : effectiveMode === 'SHORTLISTED'
-                ? 'bg-amber-500/15 border-amber-400 shadow-lg shadow-amber-500/15'
-                : 'bg-[#050922]/80 border-white/10 hover:border-amber-500/40'
+                ? 'bg-[#FAF7EF] border-[#C59B38] shadow-md'
+                : 'bg-white border-slate-200 hover:border-[#DFC98E]'
             }`}
           >
             <button
@@ -142,10 +145,10 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                     !canUseShortlisted
-                      ? 'bg-slate-900 text-slate-600 border-white/5'
+                      ? 'bg-slate-200 text-slate-400 border-slate-300'
                       : effectiveMode === 'SHORTLISTED'
-                      ? 'bg-amber-400 text-slate-950 border-amber-300'
-                      : 'bg-slate-900 text-amber-400 border-white/10'
+                      ? 'ipl-gold-gradient text-[#0B1437] border-[#C59B38]'
+                      : 'bg-slate-100 text-[#A67C23] border-slate-200'
                   }`}
                 >
                   {canUseShortlisted ? (
@@ -156,21 +159,21 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-display font-black text-sm text-white uppercase tracking-wide">
+                    <span className="font-display font-black text-sm text-[#0B1437] uppercase tracking-wide">
                       Shortlisted Players Only
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full border text-[11px] font-bold ${
                         canUseShortlisted
-                          ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                          : 'bg-slate-900 border-slate-700 text-slate-400'
+                          ? 'bg-white border-[#DFC98E] text-[#8A6518]'
+                          : 'bg-slate-200 border-slate-300 text-[#475569]'
                       }`}
                     >
                       {shortlistedPlayers.length} Shortlisted Players
                     </span>
                   </div>
                   {canUseShortlisted ? (
-                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                    <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                       Runs only your {shortlistedPlayers.length} starred players across{' '}
                       {shortlistedSets.length} active set{shortlistedSets.length === 1 ? '' : 's'} (
                       {shortlistedSets.map((s) => s.setCode).slice(0, 4).join(' → ')}
@@ -178,7 +181,7 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
                       random draw within each set.
                     </p>
                   ) : (
-                    <p className="text-xs text-amber-300/90 mt-1 font-semibold">
+                    <p className="text-xs text-[#8A6518] mt-1 font-semibold">
                       Star players in Auction Pool first to enable Shortlisted Players Only mode.
                     </p>
                   )}
@@ -187,19 +190,19 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
               <div
                 className={`w-5 h-5 rounded-full border-2 mt-1 shrink-0 flex items-center justify-center ${
                   effectiveMode === 'SHORTLISTED'
-                    ? 'border-amber-400 bg-amber-400'
-                    : 'border-slate-600'
+                    ? 'border-[#C59B38] bg-[#C59B38]'
+                    : 'border-slate-300'
                 }`}
               >
                 {effectiveMode === 'SHORTLISTED' && (
-                  <span className="w-2 h-2 rounded-full bg-slate-950" />
+                  <span className="w-2 h-2 rounded-full bg-white" />
                 )}
               </div>
             </button>
 
             {onOpenPoolDrawer && (
-              <div className="px-4 pb-3 pt-1 flex items-center justify-between border-t border-white/5">
-                <span className="text-[11px] text-slate-400">
+              <div className="px-4 pb-3 pt-2 flex items-center justify-between border-t border-slate-200">
+                <span className="text-[11px] text-[#475569]">
                   {canUseShortlisted
                     ? `${shortlistedPlayers.length} players currently starred`
                     : 'No players starred yet'}
@@ -210,7 +213,7 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
                     onClose();
                     onOpenPoolDrawer();
                   }}
-                  className="text-xs font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5 cursor-pointer"
+                  className="text-xs font-bold text-[#8A6518] hover:text-[#6B4D10] flex items-center gap-1.5 cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Edit Shortlist in Auction Pool</span>
@@ -221,11 +224,11 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-[#050922] border-t border-white/10 flex items-center justify-end gap-2.5">
+        <div className="p-4 bg-white border-t border-slate-200 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B1437] border border-slate-200 font-bold text-xs uppercase tracking-wider cursor-pointer"
           >
             Cancel
           </button>
@@ -233,7 +236,7 @@ export const PoolLaunchModeModal: React.FC<PoolLaunchModeModalProps> = ({
             type="button"
             onClick={handleConfirm}
             disabled={isSubmitting || allPlayers.length === 0}
-            className="ipl-slant ipl-gold-gradient hover:brightness-110 disabled:opacity-40 text-slate-950 font-display font-black px-5 py-2.5 text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 shadow-lg cursor-pointer"
+            className="ipl-slant ipl-gold-gradient border border-[#B45309] hover:brightness-105 disabled:opacity-40 text-[#0B1437] font-display font-black px-5 py-2.5 text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 shadow-md cursor-pointer"
           >
             <Play className="w-4 h-4 fill-current" />
             <span>{isSubmitting ? 'Launching...' : confirmLabel}</span>

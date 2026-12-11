@@ -31,6 +31,8 @@ export interface BidValidationResult {
  * Based on ₹125 Cr purse + ₹5 Cr performance cap = ₹130 Cr total auction purse.
  * Values in Lakhs (e.g. 4745 = ₹47.45 Cr).
  */
+export const PBKS_JANSEN_REFUND_LAKHS = 700; // Optional ₹7.00 Cr Marco Jansen retirement refund
+
 export const IPL_2027_MINI_AUCTION_PURSE_DEFAULTS: Record<
   FranchiseCode,
   { remainingPurse: number; vacantSlots: number; maxOverseasSlots: number }
@@ -39,12 +41,12 @@ export const IPL_2027_MINI_AUCTION_PURSE_DEFAULTS: Record<
   KKR: { remainingPurse: 4165, vacantSlots: 8, maxOverseasSlots: 3 },
   SRH: { remainingPurse: 4015, vacantSlots: 7, maxOverseasSlots: 3 },
   DC: { remainingPurse: 3950, vacantSlots: 9, maxOverseasSlots: 4 },
-  MI: { remainingPurse: 3260, vacantSlots: 9, maxOverseasSlots: 2 },
+  MI: { remainingPurse: 3025, vacantSlots: 9, maxOverseasSlots: 2 },
   CSK: { remainingPurse: 2805, vacantSlots: 6, maxOverseasSlots: 2 },
   RR: { remainingPurse: 2705, vacantSlots: 6, maxOverseasSlots: 3 },
-  PBKS: { remainingPurse: 1860, vacantSlots: 6, maxOverseasSlots: 2 },
+  PBKS: { remainingPurse: 1830, vacantSlots: 7, maxOverseasSlots: 3 },
   RCB: { remainingPurse: 1415, vacantSlots: 5, maxOverseasSlots: 1 },
-  GT: { remainingPurse: 875, vacantSlots: 3, maxOverseasSlots: 2 },
+  GT: { remainingPurse: 905, vacantSlots: 3, maxOverseasSlots: 2 },
 };
 
 /**

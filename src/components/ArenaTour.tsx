@@ -327,23 +327,23 @@ export const ArenaTour: React.FC<ArenaTourProps> = ({
             width: `${targetRect.width}px`,
             height: `${targetRect.height}px`,
             boxShadow:
-              '0 0 0 9999px rgba(5, 9, 34, 0.85), 0 0 24px rgba(250, 204, 21, 0.55)',
-            border: '2px solid #FACC15',
+              '0 0 0 9999px rgba(11, 20, 55, 0.55), 0 0 24px rgba(197, 155, 56, 0.45)',
+            border: '2px solid #C59B38',
           }}
         >
           {/* Stadium Corner Notches */}
-          <div className="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-amber-300" />
-          <div className="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-amber-300" />
-          <div className="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-amber-300" />
-          <div className="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-amber-300" />
+          <div className="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-[#E8D5A3]" />
+          <div className="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-[#E8D5A3]" />
+          <div className="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-[#E8D5A3]" />
+          <div className="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-[#E8D5A3]" />
 
           {/* Subtle gold beacon dot */}
-          <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 font-display font-black text-[9px] px-2 py-0.5 rounded uppercase tracking-wider shadow">
+          <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-display font-black text-[9px] px-2 py-0.5 rounded uppercase tracking-wider shadow">
             SPOTLIGHT
           </div>
         </div>
       ) : (
-        <div className="fixed inset-0 bg-[#050922]/85 backdrop-blur-sm z-[92] pointer-events-none" />
+        <div className="fixed inset-0 bg-[#0B1437]/50 backdrop-blur-sm z-[92] pointer-events-none" />
       )}
 
       {/* Click-through preventer backdrop */}
@@ -357,22 +357,22 @@ export const ArenaTour: React.FC<ArenaTourProps> = ({
       {/* 2. Floating TATA IPL Broadcast Tour Card */}
       <div
         style={cardStyle}
-        className="z-[99] bg-[#091136]/95 border-2 border-amber-500/50 backdrop-blur-2xl rounded-2xl shadow-[0_16px_50px_rgba(0,0,0,0.85)] p-5 text-white transition-all duration-300 pointer-events-auto"
+        className="z-[99] bg-white border-2 border-[#DFC98E] rounded-2xl shadow-[0_16px_50px_rgba(11,20,55,0.22)] p-5 text-[#0B1437] transition-all duration-300 pointer-events-auto"
       >
         {/* Top Header Bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-3">
           <div className="flex items-center gap-2">
-            <span className="ipl-slant px-2.5 py-0.5 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-display font-black text-[10px] tracking-wider uppercase shadow">
+            <span className="ipl-slant px-2.5 py-0.5 ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-display font-black text-[10px] tracking-wider uppercase shadow-sm">
               {roleBadgeText}
             </span>
-            <span className="text-[11px] font-mono text-amber-300 font-bold tabular-nums">
+            <span className="text-[11px] font-mono text-[#8A6518] font-bold tabular-nums">
               STEP {currentStepIndex + 1} OF {steps.length}
             </span>
           </div>
 
           <button
             onClick={handleCompleteOrSkip}
-            className="text-slate-400 hover:text-white transition p-1 rounded-lg hover:bg-white/10 cursor-pointer"
+            className="text-slate-400 hover:text-[#0B1437] transition p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
             title="Skip Tour (Esc)"
           >
             <X className="w-4 h-4" />
@@ -381,26 +381,26 @@ export const ArenaTour: React.FC<ArenaTourProps> = ({
 
         {/* Step Badge & Title */}
         {currentStep.badge && (
-          <div className="flex items-center gap-1.5 text-[10px] font-display font-black text-amber-400 uppercase tracking-widest mb-1">
-            <Compass className="w-3.5 h-3.5 text-amber-400 animate-spin-slow" />
+          <div className="flex items-center gap-1.5 text-[10px] font-display font-black text-[#8A6518] uppercase tracking-widest mb-1">
+            <Compass className="w-3.5 h-3.5 text-[#A67C23] animate-spin-slow" />
             <span>{currentStep.badge}</span>
           </div>
         )}
 
-        <h3 className="font-display font-black text-lg text-white uppercase tracking-wide leading-tight mb-2">
+        <h3 className="font-display font-black text-lg text-[#0B1437] uppercase tracking-wide leading-tight mb-2">
           {currentStep.title}
         </h3>
 
-        <p className="text-xs sm:text-sm text-slate-300 font-sans leading-relaxed mb-5">
+        <p className="text-xs sm:text-sm text-[#475569] font-sans leading-relaxed mb-5">
           {currentStep.description}
         </p>
 
         {/* Footer Navigation Bar */}
-        <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200">
           {/* Left: Skip Tour Link */}
           <button
             onClick={handleCompleteOrSkip}
-            className="text-xs font-display font-bold text-slate-400 hover:text-amber-300 transition cursor-pointer uppercase tracking-wider"
+            className="text-xs font-display font-bold text-[#475569] hover:text-[#8A6518] transition cursor-pointer uppercase tracking-wider"
           >
             Skip Tour
           </button>
@@ -413,8 +413,8 @@ export const ArenaTour: React.FC<ArenaTourProps> = ({
                 onClick={() => setCurrentStepIndex(idx)}
                 className={`h-1.5 rounded-full transition-all cursor-pointer ${
                   idx === currentStepIndex
-                    ? 'w-5 bg-amber-400 shadow-[0_0_8px_rgba(250,204,21,0.6)]'
-                    : 'w-1.5 bg-slate-700 hover:bg-slate-500'
+                    ? 'w-5 bg-[#C59B38] shadow-[0_0_8px_rgba(197,155,56,0.45)]'
+                    : 'w-1.5 bg-slate-300 hover:bg-slate-400'
                 }`}
                 title={`Go to step ${idx + 1}`}
               />
@@ -426,7 +426,7 @@ export const ArenaTour: React.FC<ArenaTourProps> = ({
             {currentStepIndex > 0 && (
               <button
                 onClick={() => setCurrentStepIndex((prev) => prev - 1)}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-300 text-xs font-display font-bold border border-white/10 transition flex items-center gap-1 cursor-pointer uppercase tracking-wider"
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B1437] text-xs font-display font-bold border border-slate-200 transition flex items-center gap-1 cursor-pointer uppercase tracking-wider"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Back</span>
@@ -441,13 +441,13 @@ export const ArenaTour: React.FC<ArenaTourProps> = ({
                   setCurrentStepIndex((prev) => prev + 1);
                 }
               }}
-              className="px-3.5 py-1.5 rounded-xl ipl-gold-gradient hover:brightness-110 text-slate-950 font-display font-black text-xs transition shadow-lg shadow-amber-500/20 flex items-center gap-1 cursor-pointer uppercase tracking-wider"
+              className="px-3.5 py-1.5 rounded-xl ipl-gold-gradient border border-[#C59B38] hover:brightness-105 text-[#0B1437] font-display font-black text-xs transition shadow-sm flex items-center gap-1 cursor-pointer uppercase tracking-wider"
             >
               <span>{isLastStep ? 'Finish' : 'Next'}</span>
               {isLastStep ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-slate-950" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#0B1437]" />
               ) : (
-                <ChevronRight className="w-3.5 h-3.5 text-slate-950" />
+                <ChevronRight className="w-3.5 h-3.5 text-[#0B1437]" />
               )}
             </button>
           </div>

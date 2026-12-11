@@ -25,7 +25,7 @@ ENV PORT=7860
 ENV HOSTNAME="0.0.0.0"
 
 # Set permissions for non-root user (node has UID 1000, standard for Hugging Face Spaces)
-RUN chown -R node:node /app
+RUN mkdir -p /app/data && chown -R node:node /app
 USER node
 
 EXPOSE 7860

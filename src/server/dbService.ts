@@ -148,6 +148,10 @@ export async function persistRoomState(room: AuctionRoomState): Promise<void> {
         set: p.set,
         setNo: p.setNo,
         setCode: p.setCode,
+        origSrNo: p.origSrNo,
+        origSetNo: p.origSetNo,
+        origSetCode: p.origSetCode,
+        phase: p.phase || 'REGULAR',
         cappedStatus: p.cappedStatus,
         isShortlisted: !!p.isShortlisted,
         previousTeam: p.previousTeam || null,
@@ -351,7 +355,7 @@ export async function persistAuctionPool(
     if (!dbRoom) return;
 
     const mappedWithSetCols = players.map((p, idx) => {
-      const resolved = resolveSetMetadata(p.setCode || p.set, p.setNo, idx + 1);
+      const resolved = resolveSetMetadata(p.setCode || p.set, p.setNo, idx + 1, p.phase);
       return {
         roomId: dbRoom.id,
         name: p.name,
@@ -362,6 +366,10 @@ export async function persistAuctionPool(
         set: resolved.setCode,
         setNo: resolved.setNo,
         setCode: resolved.setCode,
+        origSrNo: p.origSrNo ?? idx + 1,
+        origSetNo: p.origSetNo ?? resolved.setNo,
+        origSetCode: p.origSetCode || resolved.setCode,
+        phase: p.phase || resolved.phase || 'REGULAR',
         isShortlisted: !!p.isShortlisted,
         previousTeam: p.previousTeam || null,
         imageUrl: p.imageUrl || null,
@@ -385,7 +393,7 @@ export async function persistAuctionPool(
         }
       });
     } catch {
-      // Fallback when PostgreSQL schema hasn't run prisma db push for setNo/setCode/isShortlisted columns yet
+      // Fallback when PostgreSQL schema hasn't run prisma db push for setNo/setCode/origSrNo columns yet
       await client.$transaction(async (tx) => {
         if (mode === 'REPLACE') {
           await tx.auctionPoolPlayer.deleteMany({
@@ -394,7 +402,7 @@ export async function persistAuctionPool(
         }
         if (mappedWithSetCols.length > 0) {
           await tx.auctionPoolPlayer.createMany({
-            data: mappedWithSetCols.map(({ setNo: _sn, setCode: _sc, isShortlisted: _is, ...rest }) => rest),
+            data: mappedWithSetCols.map(({ setNo: _sn, setCode: _sc, origSrNo: _osr, origSetNo: _osn, origSetCode: _osc, phase: _ph, isShortlisted: _is, ...rest }) => rest),
             skipDuplicates: true,
           });
         }
@@ -751,6 +759,10 @@ export async function rehydrateRoomFromDb(roomCode: string): Promise<AuctionRoom
         set: (pp.set || resolved.setCode) as any,
         setNo: pp.setNo || resolved.setNo,
         setCode: pp.setCode || resolved.setCode,
+        origSrNo: (pp as any).origSrNo ?? idx + 1,
+        origSetNo: (pp as any).origSetNo ?? (pp.setNo || resolved.setNo),
+        origSetCode: (pp as any).origSetCode || (pp.setCode || resolved.setCode),
+        phase: ((pp as any).phase || resolved.phase || 'REGULAR') as any,
         isShortlisted,
         status:
           pp.status === 'SOLD'
@@ -778,6 +790,10 @@ export async function rehydrateRoomFromDb(roomCode: string): Promise<AuctionRoom
             set: sp.set || resolved.setCode,
             setNo: sp.setNo || resolved.setNo,
             setCode: sp.setCode || resolved.setCode,
+            origSrNo: sp.origSrNo ?? idx + 1,
+            origSetNo: sp.origSetNo ?? (sp.setNo || resolved.setNo),
+            origSetCode: sp.origSetCode || (sp.setCode || resolved.setCode),
+            phase: sp.phase || resolved.phase || 'REGULAR',
             isShortlisted,
           } as Player;
         })

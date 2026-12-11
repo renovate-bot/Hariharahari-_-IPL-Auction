@@ -13,7 +13,7 @@ model Room {
   hostId          String
   auctioneerId    String?
   status          String             @default("LOBBY") // LOBBY | ACTIVE | PAUSED | COMPLETED
-  auctionPhase    String             @default("PRE_START") // PRE_START | IN_SET | SET_COMPLETE | AUCTION_COMPLETE
+  auctionPhase    String             @default("PRE_START") // PRE_START | IN_SET | SET_COMPLETE | MAIN_AUCTION_COMPLETE | UNSOLD_SHORTLIST | AUCTION_COMPLETE
   currentSetIndex Int                @default(0)
   poolMode        String             @default("FULL") // FULL | SHORTLISTED
   configJson      String             @default("{}")
@@ -93,6 +93,10 @@ model AuctionPoolPlayer {
   set             String    @default("Accelerated")
   setNo           Int       @default(1)
   setCode         String    @default("BA1")
+  origSrNo        Int?
+  origSetNo       Int?
+  origSetCode     String?
+  phase           String    @default("REGULAR") // REGULAR | ACCELERATED | UNSOLD_ROUND
   isShortlisted   Boolean   @default(false)
   previousTeam    String?
   imageUrl        String?

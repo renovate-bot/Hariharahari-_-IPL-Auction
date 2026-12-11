@@ -1,88 +1,283 @@
-Name,Role,Country,IsOverseas,BasePrice,Set,PreviousTeam
-Travis Head,BAT,Australia,Yes,200,Marquee,SRH
-Mitchell Starc,BOWL,Australia,Yes,200,Marquee,DC
-Trent Boult,BOWL,New Zealand,Yes,200,Marquee,MI
-Matheesha Pathirana,BOWL,Sri Lanka,Yes,200,Marquee,KKR
-Shimron Hetmyer,BAT,West Indies,Yes,150,Marquee,RR
-Deepak Chahar,BOWL,India,No,150,Fast Bowlers,MI
-Avesh Khan,BOWL,India,No,150,Fast Bowlers,LSG
-Wanindu Hasaranga,AR,Sri Lanka,Yes,150,All-Rounders,LSG
-Rachin Ravindra,AR,New Zealand,Yes,150,All-Rounders,KKR
-Lockie Ferguson,BOWL,New Zealand,Yes,150,Fast Bowlers,PBKS
-Mustafizur Rahman,BOWL,Bangladesh,Yes,150,Fast Bowlers,KKR
-Gerald Coetzee,BOWL,South Africa,Yes,150,Fast Bowlers,SRH
-Anrich Nortje,BOWL,South Africa,Yes,150,Fast Bowlers,LSG
-Pathum Nissanka,BAT,Sri Lanka,Yes,100,Batters,DC
-Nitish Rana,BAT,India,No,100,Batters,DC
-Tushar Deshpande,BOWL,India,No,100,Fast Bowlers,RR
-Akash Deep,BOWL,India,No,100,Fast Bowlers,KKR
-Dushmantha Chameera,BOWL,Sri Lanka,Yes,100,Fast Bowlers,DC
-Rehan Ahmed,AR,England,Yes,100,All-Rounders,DC
-Adam Milne,BOWL,New Zealand,Yes,100,Fast Bowlers,RR
-Luke Wood,BOWL,England,Yes,100,Fast Bowlers,GT
-Spencer Johnson,BOWL,Australia,Yes,100,Fast Bowlers,CSK
-Matt Henry,BOWL,New Zealand,Yes,100,Fast Bowlers,CSK
-Matthew Short,AR,Australia,Yes,100,All-Rounders,CSK
-Allah Ghazanfar,BOWL,Afghanistan,Yes,100,Spinners,MI
-Keshav Maharaj,BOWL,South Africa,Yes,100,Spinners,MI
-Jacob Bethell,AR,England,Yes,100,All-Rounders,RCB
-Nehal Wadhera,BAT,India,No,75,Batters,PBKS
-Abishek Porel,WK,India,No,75,Wicketkeepers,DC
-Shahrukh Khan,BAT,India,No,75,Batters,GT
-Ishant Sharma,BOWL,India,No,75,Fast Bowlers,GT
-Umran Malik,BOWL,India,No,75,Fast Bowlers,KKR
-Jaydev Unadkat,BOWL,India,No,75,Fast Bowlers,SRH
-Kamindu Mendis,AR,Sri Lanka,Yes,75,All-Rounders,SRH
-Kwena Maphaka,BOWL,South Africa,Yes,75,Fast Bowlers,RR
-Akash Madhwal,BOWL,India,No,75,Fast Bowlers,CSK
-Rahul Tripathi,BAT,India,No,75,Batters,KKR
-Blessing Muzarabani,BOWL,Zimbabwe,Yes,75,Fast Bowlers,KKR
-Mitchell Owen,AR,Australia,Yes,75,All-Rounders,PBKS
-George Linde,AR,South Africa,Yes,75,All-Rounders,LSG
-Matthew Breetzke,BAT,South Africa,Yes,75,Batters,LSG
-David Payne,BOWL,England,Yes,75,Fast Bowlers,SRH
-Dilshan Madushanka,BOWL,Sri Lanka,Yes,75,Fast Bowlers,SRH
-Richard Gleeson,BOWL,England,Yes,75,Fast Bowlers,RCB
-Zak Foulkes,AR,New Zealand,Yes,75,All-Rounders,CSK
-Connor Esterhuizen,WK,South Africa,Yes,50,Wicketkeepers,GT
-Mayank Markande,BOWL,India,No,50,Spinners,MI
-Mahipal Lomror,AR,India,No,50,All-Rounders,MI
-Swapnil Singh,AR,India,No,50,All-Rounders,RCB
-Shivam Mavi,BOWL,India,No,50,Fast Bowlers,SRH
-Navdeep Saini,BOWL,India,No,50,Fast Bowlers,KKR
-Karun Nair,BAT,India,No,50,Batters,DC
-Kuldeep Sen,BOWL,India,No,50,Fast Bowlers,RR
-Robin Minz,WK,India,No,50,Wicketkeepers,MI
-Praveen Dubey,BOWL,India,No,50,Spinners,PBKS
-Yudhvir Singh Charak,AR,India,No,30,Uncapped All-Rounders,RR
-Vignesh Puthur,BOWL,India,No,30,Uncapped Bowlers,RR
-Prashant Veer,AR,India,No,30,Uncapped All-Rounders,CSK
-Aman Khan,AR,India,No,30,Uncapped All-Rounders,CSK
-Dian Forrester,AR,South Africa,Yes,30,All-Rounders,CSK
-Kuldip Yadav,BOWL,India,No,30,Uncapped Bowlers,CSK
-Macneil Noronha,AR,India,No,30,Uncapped All-Rounders,CSK
-Ajay Mandal,AR,India,No,30,Uncapped All-Rounders,DC
-Sahil Parakh,BAT,India,No,30,Uncapped Batters,DC
-Kulwant Khejroliya,BOWL,India,No,30,Uncapped Bowlers,GT
-Prithviraj Yarra,BOWL,India,No,30,Uncapped Bowlers,GT
-Daksh Kamra,AR,India,No,30,Uncapped All-Rounders,KKR
-Luvnith Sisodia,WK,India,No,30,Uncapped Wicketkeepers,KKR
-Tejasvi Singh,WK,India,No,30,Uncapped Wicketkeepers,KKR
-Himmat Singh,BAT,India,No,30,Uncapped Batters,LSG
-Naman Tiwari,BOWL,India,No,30,Uncapped Bowlers,LSG
-Atharva Ankolekar,AR,India,No,30,Uncapped All-Rounders,MI
-Danish Malewar,BAT,India,No,30,Uncapped Batters,MI
-Krish Bhagat,BOWL,India,No,30,Uncapped Bowlers,MI
-Mayank Rawat,AR,India,No,30,Uncapped All-Rounders,MI
-Mohammed Izhar,BOWL,India,No,30,Uncapped Bowlers,MI
-Ruchit Ahir,WK,India,No,30,Uncapped Wicketkeepers,MI
-Pyla Avinash,BAT,India,No,30,Uncapped Batters,PBKS
-Vishal Nishad,BOWL,India,No,30,Uncapped Bowlers,PBKS
-Emanjot Singh Chahal,BOWL,India,No,30,Uncapped Bowlers,RR
-Ravi Singh,WK,India,No,30,Uncapped Wicketkeepers,RR
-Mangesh Yadav,BOWL,India,No,30,Uncapped Bowlers,RCB
-Satvik Deswal,AR,India,No,30,Uncapped All-Rounders,RCB
-Vihaan Malhotra,BAT,India,No,30,Uncapped Batters,RCB
-Amit Kumar,BOWL,India,No,30,Uncapped Bowlers,SRH
-Onkar Tarmale,BOWL,India,No,30,Uncapped Bowlers,SRH
-RS Ambrish,AR,India,No,30,Uncapped All-Rounders,SRH
+SetNo,SetCode,Name,Role,Country,IsOverseas,CappedStatus,BasePrice
+1,BA1,Bevon Jacobs,BAT,New Zealand,Yes,Capped,200
+1,BA1,Daryl Mitchell,BAT,New Zealand,Yes,Capped,200
+1,BA1,Jake Fraser-McGurk,BAT,Australia,Yes,Capped,200
+1,BA1,Karun Nair,BAT,India,No,Capped,75
+1,BA1,Pathum Nissanka,BAT,Sri Lanka,Yes,Capped,75
+1,BA1,Shimron Hetmyer,BAT,West Indies,Yes,Capped,200
+1,BA1,Sineth Jayawardena,BAT,Sri Lanka,Yes,Capped,75
+2,AL1,Ben Stokes,AR,England,Yes,Capped,200
+2,AL1,Deepak Hooda,AR,India,No,Capped,75
+2,AL1,Dian Forrester,AR,South Africa,Yes,Capped,75
+2,AL1,Duan Jansen,AR,South Africa,Yes,Capped,100
+2,AL1,Nathan Smith,AR,New Zealand,Yes,Capped,100
+2,AL1,Rachin Ravindra,AR,New Zealand,Yes,Capped,200
+2,AL1,Shamar Springer,AR,West Indies,Yes,Capped,75
+2,AL1,Wanindu Hasaranga,AR,Sri Lanka,Yes,Capped,200
+3,WK1,Connor Esterhuizen,WK,South Africa,Yes,Capped,75
+3,WK1,Kusal Mendis,WK,Sri Lanka,Yes,Capped,100
+3,WK1,Rahul Tripathi,WK,India,No,Capped,75
+3,WK1,Shai Hope,WK,West Indies,Yes,Capped,200
+4,FA1,Akash Deep,BOWL,India,No,Capped,100
+4,FA1,Anrich Nortje,BOWL,South Africa,Yes,Capped,200
+4,FA1,Avesh Khan,BOWL,India,No,Capped,200
+4,FA1,Deepak Chahar,BOWL,India,No,Capped,200
+4,FA1,Jaydev Unadkat,BOWL,India,No,Capped,100
+4,FA1,Matheesha Pathirana,BOWL,Sri Lanka,Yes,Capped,200
+4,FA1,Trent Boult,BOWL,New Zealand,Yes,Capped,200
+4,FA1,Tushar Deshpande,BOWL,India,No,Capped,100
+5,SP1,Allah Mohammad Ghazanfar,BOWL,Afghanistan,Yes,Capped,150
+5,SP1,Arab Gul,BOWL,Afghanistan,Yes,Capped,75
+5,SP1,Maheesh Theekshana,BOWL,Sri Lanka,Yes,Capped,100
+5,SP1,Mujeeb Ur Rahman,BOWL,Afghanistan,Yes,Capped,200
+6,UBA1,Himmat Singh,BAT,India,No,Uncapped,30
+6,UBA1,Mahipal Lomror,BAT,India,No,Uncapped,40
+6,UBA1,Nitish Rana,BAT,India,No,Uncapped,50
+6,UBA1,Pukhraj Mann,BAT,India,No,Uncapped,30
+6,UBA1,Sahil Parakh,BAT,India,No,Uncapped,30
+6,UBA1,Shahrukh Khan,BAT,India,No,Uncapped,30
+6,UBA1,Uday Saharan,BAT,India,No,Uncapped,30
+6,UBA1,Yash Dhull,BAT,India,No,Uncapped,30
+7,UAL1,Khilan Patel,AR,India,No,Uncapped,30
+7,UAL1,Krish Bhagat,AR,India,No,Uncapped,30
+7,UAL1,M Hemanth Reddy,AR,India,No,Uncapped,30
+7,UAL1,Manvanth Kumar,AR,India,No,Uncapped,30
+7,UAL1,Nehal Wadhera,AR,India,No,Uncapped,30
+7,UAL1,Prashant Veer,AR,India,No,Uncapped,30
+7,UAL1,Sukhdeep Singh Bajwa,AR,India,No,Uncapped,30
+7,UAL1,Vikalp Tiwari,AR,India,No,Uncapped,30
+8,UWK1,Abishek Porel,WK,India,No,Uncapped,40
+8,UWK1,Bipin Saurabh,WK,India,No,Uncapped,30
+8,UWK1,Mohammed Azharuddeen,WK,India,No,Uncapped,30
+8,UWK1,Ravi Singh,WK,India,No,Uncapped,30
+8,UWK1,SDNV Prasad,WK,India,No,Uncapped,30
+8,UWK1,Siddharth Joon,WK,India,No,Uncapped,30
+8,UWK1,Tejasvi Dahiya,WK,India,No,Uncapped,30
+8,UWK1,Yash Dalal,WK,India,No,Uncapped,30
+9,UFA1,Abhilash Shetty,BOWL,India,No,Uncapped,30
+9,UFA1,Mohammed Izhar,BOWL,India,No,Uncapped,30
+9,UFA1,Money Grewal,BOWL,India,No,Uncapped,30
+9,UFA1,Naman Tiwari,BOWL,India,No,Uncapped,30
+9,UFA1,Onkar Tarmale,BOWL,India,No,Uncapped,30
+9,UFA1,Pratyush Kumar,BOWL,India,No,Uncapped,30
+9,UFA1,Raj Limbani,BOWL,India,No,Uncapped,30
+9,UFA1,Satyanarayana Raju,BOWL,India,No,Uncapped,30
+10,USP1,Badal Rawat,BOWL,India,No,Uncapped,30
+10,USP1,Bailapudi Yeswanth,BOWL,India,No,Uncapped,30
+10,USP1,Gurdeep Singh Sodhi,BOWL,India,No,Uncapped,30
+10,USP1,Kartik Chadha,BOWL,India,No,Uncapped,30
+10,USP1,Kumar Kartikeya,BOWL,India,No,Uncapped,30
+10,USP1,Mayank Markande,BOWL,India,No,Uncapped,30
+10,USP1,Satvik Deswal,BOWL,India,No,Uncapped,30
+10,USP1,Shivam Shukla,BOWL,India,No,Uncapped,30
+11,AL2,Dan Lawrence,AR,England,Yes,Capped,200
+11,AL2,James Coles,AR,England,Yes,Capped,75
+11,AL2,Keemo Paul,AR,West Indies,Yes,Capped,150
+11,AL2,Michael Bracewell,AR,New Zealand,Yes,Capped,200
+11,AL2,Nikhil Chaudhary,AR,Australia,Yes,Capped,100
+11,AL2,Tom Curran,AR,England,Yes,Capped,200
+11,AL2,Wiaan Mulder,AR,South Africa,Yes,Capped,200
+11,AL2,Will Sutherland,AR,Australia,Yes,Capped,75
+12,FA2,Kuldeep Sen,BOWL,India,No,Capped,75
+12,FA2,Mahli Beardman,BOWL,Australia,Yes,Capped,200
+12,FA2,Riley Meredith,BOWL,Australia,Yes,Capped,150
+12,FA2,Shamar Joseph,BOWL,West Indies,Yes,Capped,75
+12,FA2,Shivam Mavi,BOWL,India,No,Capped,75
+12,FA2,Sonny Baker,BOWL,England,Yes,Capped,200
+12,FA2,Spencer Johnson,BOWL,Australia,Yes,Capped,200
+12,FA2,Umran Malik,BOWL,India,No,Capped,75
+13,UBA2,Aaryavir Sehwag,BAT,India,No,Uncapped,30
+13,UBA2,Abhinav Manohar,BAT,India,No,Uncapped,30
+13,UBA2,Ashwin Hebbar,BAT,India,No,Uncapped,30
+13,UBA2,Atharva Taide,BAT,India,No,Uncapped,30
+13,UBA2,Balasubramaniam Sachin,BAT,India,No,Uncapped,30
+13,UBA2,Kodimela Himateja,BAT,India,No,Uncapped,30
+13,UBA2,Shikhar Mohan,BAT,India,No,Uncapped,30
+13,UBA2,Vihaan Malhotra,BAT,India,No,Uncapped,30
+14,UAL2,Emanjot Singh Chahal,AR,India,No,Uncapped,30
+14,UAL2,Karan Lal,AR,India,No,Uncapped,30
+14,UAL2,Mangesh Yadav,AR,India,No,Uncapped,30
+14,UAL2,Md Kounain Quraishi,AR,India,No,Uncapped,30
+14,UAL2,Nachiket Bhute,AR,India,No,Uncapped,30
+14,UAL2,Samant Jakhar,AR,India,No,Uncapped,30
+14,UAL2,Sanvir Singh,AR,India,No,Uncapped,30
+14,UAL2,Yudhvir Singh,AR,India,No,Uncapped,30
+15,UWK2,Andries Gous,WK,USA,Yes,Associate,50
+15,UWK2,Aryan Juyal,WK,India,No,Uncapped,30
+15,UWK2,Harvansh Pangalia,WK,India,No,Uncapped,30
+15,UWK2,Harvik Desai,WK,India,No,Uncapped,30
+15,UWK2,Kunal Chandela,WK,India,No,Uncapped,30
+15,UWK2,Kunal Singh Rathore,WK,India,No,Uncapped,30
+15,UWK2,Robin Minz,WK,India,No,Uncapped,30
+15,UWK2,Ruchit Ahir,WK,India,No,Uncapped,30
+16,UFA2,Chetan Sakariya,BOWL,India,No,Uncapped,30
+16,UFA2,Harsh Raj,BOWL,India,No,Uncapped,30
+16,UFA2,Ishant Sharma,BOWL,India,No,Uncapped,50
+16,UFA2,M Nidheesh,BOWL,India,No,Uncapped,30
+16,UFA2,Rishabh Rajput,BOWL,India,No,Uncapped,30
+16,UFA2,Safvan Patel,BOWL,India,No,Uncapped,30
+16,UFA2,Simarjeet Singh,BOWL,India,No,Uncapped,30
+16,UFA2,Vivek Shelar,BOWL,India,No,Uncapped,30
+17,USP2,Amit Kumar,BOWL,India,No,Uncapped,30
+17,USP2,Jhathavedh Subramanyan,BOWL,India,No,Uncapped,30
+17,USP2,Karthik B Nair,BOWL,India,No,Uncapped,30
+17,USP2,Mohit Rathee,BOWL,India,No,Uncapped,30
+17,USP2,Rahul Bhutra,BOWL,India,No,Uncapped,30
+17,USP2,Rohan Bhutra,BOWL,India,No,Uncapped,30
+17,USP2,Vignesh Puthur,BOWL,India,No,Uncapped,30
+17,USP2,Vishal Nishad,BOWL,India,No,Uncapped,30
+18,AL3,Daniel Sams,AR,Australia,Yes,Capped,150
+18,AL3,David Wiese,AR,South Africa,Yes,Capped,150
+18,AL3,Matthew Forde,AR,West Indies,Yes,Capped,125
+18,AL3,Mohammad Nabi,AR,Afghanistan,Yes,Capped,100
+18,AL3,Ngobani Mokoena,AR,South Africa,Yes,Capped,75
+18,AL3,Roston Chase,AR,West Indies,Yes,Capped,75
+19,FA3,Adam Milne,BOWL,New Zealand,Yes,Capped,200
+19,FA3,Blessing Muzarabani,BOWL,Zimbabwe,Yes,Capped,75
+19,FA3,Dilshan Madushanka,BOWL,Sri Lanka,Yes,Capped,75
+19,FA3,Fazalhaq Farooqi,BOWL,Afghanistan,Yes,Capped,200
+19,FA3,Gerald Coetzee,BOWL,South Africa,Yes,Capped,200
+19,FA3,Ottneil Baartman,BOWL,South Africa,Yes,Capped,100
+19,FA3,Umesh Yadav,BOWL,India,No,Capped,100
+19,FA3,Will O'Rourke,BOWL,New Zealand,Yes,Capped,200
+20,UBA3,Ajay Mandal,BAT,India,No,Uncapped,30
+20,UBA3,Aman Mokhade,BAT,India,No,Uncapped,30
+20,UBA3,Ankit Kumar,BAT,India,No,Uncapped,30
+20,UBA3,Anmolpreet Singh,BAT,India,No,Uncapped,30
+20,UBA3,Jay Jain,BAT,India,No,Uncapped,30
+20,UBA3,Manan Vohra,BAT,India,No,Uncapped,30
+20,UBA3,Paul Walter,BAT,England,Yes,Uncapped,50
+20,UBA3,Rahul Kumar,BAT,India,No,Uncapped,30
+21,UAL3,Arjun Rajput,AR,India,No,Uncapped,30
+21,UAL3,Ayush Vartak,AR,India,No,Uncapped,30
+21,UAL3,Deepesh Devendran,AR,India,No,Uncapped,30
+21,UAL3,Kartik Yadav,AR,India,No,Uncapped,30
+21,UAL3,Mohit Ulva,AR,India,No,Uncapped,30
+21,UAL3,RS Ambrish,AR,India,No,Uncapped,30
+21,UAL3,Tripuresh Singh,AR,India,No,Uncapped,30
+21,UAL3,Varun Bisht,AR,India,No,Uncapped,30
+22,UWK3,Abhishek Pathak,WK,India,No,Uncapped,30
+22,UWK3,Aditya Raval,WK,India,No,Uncapped,30
+22,UWK3,Ashish Siwach,WK,India,No,Uncapped,30
+22,UWK3,Athish SR,WK,India,No,Uncapped,30
+22,UWK3,Dinesh Bana,WK,India,No,Uncapped,30
+22,UWK3,Hardik Tamore,WK,India,No,Uncapped,30
+22,UWK3,Rituraj Sharma,WK,India,No,Uncapped,30
+22,UWK3,Tushar Raheja,WK,India,No,Uncapped,30
+23,UFA3,Jakeem Pollard,BOWL,West Indies,Yes,Uncapped,40
+23,UFA3,KM Asif,BOWL,India,No,Uncapped,30
+23,UFA3,Kuldip Yadav,BOWL,India,No,Uncapped,30
+23,UFA3,Navpreet Singh,BOWL,India,No,Uncapped,30
+23,UFA3,Pranav Ragavendra,BOWL,India,No,Uncapped,30
+23,UFA3,Sahil Bhaskar,BOWL,India,No,Uncapped,30
+23,UFA3,Sayan Ghosh,BOWL,India,No,Uncapped,30
+23,UFA3,Tom Balkin,BOWL,Australia,Yes,Uncapped,30
+24,USP3,Aniket Rahal,BOWL,India,No,Uncapped,30
+24,USP3,Jassinder Singh,BOWL,India,No,Uncapped,30
+24,USP3,Jikku Bright,BOWL,India,No,Uncapped,30
+24,USP3,Jishan Adil,BOWL,India,No,Uncapped,30
+24,USP3,Khairullah Nikmal,BOWL,Afghanistan,Yes,Uncapped,30
+24,USP3,Mayur Patel,BOWL,India,No,Uncapped,30
+24,USP3,Ramesh Kumar,BOWL,India,No,Uncapped,30
+24,USP3,Tejpreet Singh,BOWL,India,No,Uncapped,30
+25,AL4,Chris Green,AR,Australia,Yes,Capped,75
+25,AL4,Dunith Wellalage,AR,Sri Lanka,Yes,Capped,100
+25,AL4,Eathan Bosch,AR,South Africa,Yes,Capped,75
+25,AL4,Jason Smith,AR,South Africa,Yes,Capped,75
+25,AL4,Zak Foulkes,AR,New Zealand,Yes,Capped,100
+26,FA4,Billy Stanlake,BOWL,Australia,Yes,Capped,125
+26,FA4,Dushmantha Chameera,BOWL,Sri Lanka,Yes,Capped,100
+26,FA4,Kwena Maphaka,BOWL,South Africa,Yes,Capped,75
+26,FA4,Lizaad Williams,BOWL,South Africa,Yes,Capped,75
+26,FA4,Matthew Fisher,BOWL,New Zealand,Yes,Capped,100
+27,UBA4,Aarya Desai,BAT,India,No,Uncapped,30
+27,UBA4,Adarsh Singh,BAT,India,No,Uncapped,30
+27,UBA4,Danish Malewar,BAT,India,No,Uncapped,30
+27,UBA4,Parth Choudhary,BAT,India,No,Uncapped,30
+27,UBA4,Rohan Kunnummal,BAT,India,No,Uncapped,30
+27,UBA4,Sachin Yadav,BAT,India,No,Uncapped,30
+27,UBA4,Salman Nizar,BAT,India,No,Uncapped,30
+27,UBA4,Yajas Sharma,BAT,India,No,Uncapped,30
+28,UAL4,Aman Bhadoriya,AR,India,No,Uncapped,30
+28,UAL4,Arjun Azad,AR,India,No,Uncapped,30
+28,UAL4,Aryaman Singh,AR,India,No,Uncapped,30
+28,UAL4,Maxwell Swaminathan,AR,India,No,Uncapped,30
+28,UAL4,Pugazhendi Akash,AR,India,No,Uncapped,30
+28,UAL4,Ritik Tada,AR,India,No,Uncapped,30
+28,UAL4,Sunny Sandhu,AR,India,No,Uncapped,30
+28,UAL4,Yash Kadam,AR,India,No,Uncapped,30
+29,UFA4,Anshuman Hooda,BOWL,India,No,Uncapped,30
+29,UFA4,Arbind Rai,BOWL,India,No,Uncapped,30
+29,UFA4,Atif Mushtaq,BOWL,India,No,Uncapped,30
+29,UFA4,Ishant Bhardwaj,BOWL,India,No,Uncapped,30
+29,UFA4,Basson,BOWL,South Africa,Yes,Uncapped,30
+29,UFA4,Rakshan Readdi,BOWL,India,No,Uncapped,30
+29,UFA4,Vidwath Kaverappa,BOWL,India,No,Uncapped,30
+29,UFA4,Vijay Kumar,BOWL,India,No,Uncapped,30
+30,FA5,Blair Tickner,BOWL,New Zealand,Yes,Capped,100
+30,FA5,Jayden Seales,BOWL,West Indies,Yes,Capped,150
+30,FA5,Matthew Potts,BOWL,England,Yes,Capped,75
+30,FA5,Reece Topley,BOWL,England,Yes,Capped,75
+30,FA5,Richard Gleeson,BOWL,England,Yes,Capped,150
+31,UBA5,Anirudh Singh,BAT,India,No,Uncapped,30
+31,UBA5,Anmol Sharma,BAT,India,No,Uncapped,30
+31,UBA5,Matthew de Villiers,BAT,South Africa,Yes,Uncapped,30
+31,UBA5,Musaif Ajaz,BAT,India,No,Uncapped,30
+31,UBA5,Rahul Raj Namala,BAT,India,No,Uncapped,30
+32,UAL5,Atharva Ankolekar,AR,India,No,Uncapped,30
+32,UAL5,Daksh Kamra,AR,India,No,Uncapped,30
+32,UAL5,Dev Lakra,AR,India,No,Uncapped,30
+32,UAL5,Eden Apple Tom,AR,India,No,Uncapped,30
+32,UAL5,Jordan Thompson,AR,England,Yes,Uncapped,50
+32,UAL5,Madhav Singh Pathania,AR,India,No,Uncapped,30
+32,UAL5,Sairaj Patil,AR,India,No,Uncapped,30
+32,UAL5,Swapnil Singh,AR,India,No,Uncapped,30
+33,UFA5,Divansh Rawat,BOWL,India,No,Uncapped,50
+33,UFA5,Ganesh Suthar,BOWL,India,No,Uncapped,30
+33,UFA5,Jitender Rana,BOWL,India,No,Uncapped,30
+33,UFA5,Lalit Yadav,BOWL,India,No,Uncapped,30
+33,UFA5,Manit Jasrotia,BOWL,India,No,Uncapped,30
+33,UFA5,Parush Mandal,BOWL,India,No,Uncapped,30
+34,UBA6,Dheeraj Kumar,BAT,India,No,Uncapped,30
+34,UBA6,S Sooraj Varma,BAT,India,No,Uncapped,30
+34,UBA6,Shubham Khajuria,BAT,India,No,Uncapped,30
+34,UBA6,Sumeir Zaveri,BAT,India,No,Uncapped,30
+34,UBA6,Yash Bhatia,BAT,India,No,Uncapped,30
+35,UAL6,Aman Khan,AR,India,No,Uncapped,30
+35,UAL6,Atit Sheth,AR,India,No,Uncapped,30
+35,UAL6,Chiragvir Dhindsa,AR,India,No,Uncapped,30
+35,UAL6,Hrithik Shokeen,AR,India,No,Uncapped,30
+35,UAL6,Mayank Rawat,AR,India,No,Uncapped,30
+35,UAL6,Praveen Dubey,AR,India,No,Uncapped,30
+35,UAL6,Tanush Kotian,AR,India,No,Uncapped,30
+35,UAL6,Yuvraj Chaudhary,AR,India,No,Uncapped,30
+36,UFA6,Ajay Yadav,BOWL,India,No,Uncapped,30
+36,UFA6,Gideon Peters,BOWL,South Africa,Yes,Uncapped,30
+36,UFA6,Harsh Tanna,BOWL,India,No,Uncapped,30
+36,UFA6,Irfan Umair,BOWL,India,No,Uncapped,30
+36,UFA6,Sayed Irfan Aftab,BOWL,India,No,Uncapped,30
+36,UFA6,Sunil Kumar,BOWL,India,No,Uncapped,30
+37,UAL7,Divyansh Joshi,AR,India,No,Uncapped,30
+37,UAL7,Kartik Siddhu,AR,India,No,Uncapped,30
+37,UAL7,R Rajkumar,AR,India,No,Uncapped,30
+37,UAL7,Rajandeep Singh,AR,India,No,Uncapped,30
+37,UAL7,Sammar Gajjar,AR,India,No,Uncapped,30
+37,UAL7,Shubhang Hegde,AR,India,No,Uncapped,30
+37,UAL7,Vanshaj Sharma,AR,India,No,Uncapped,30
+37,UAL7,Yash Dabas,AR,India,No,Uncapped,30
+38,UAL8,Amshi de Silva,AR,USA,Yes,Associate,40
+38,UAL8,Aryan Pandey,AR,India,No,Uncapped,30
+38,UAL8,Ashwanth Valthapa,AR,India,No,Uncapped,30
+38,UAL8,Harsh Tyagi,AR,India,No,Uncapped,30
+38,UAL8,Luckyraj Vaghela,AR,India,No,Uncapped,30
+38,UAL8,Mopada Ravikiran,AR,India,No,Uncapped,30
+38,UAL8,Rohit Kumar,AR,India,No,Uncapped,30
+38,UAL8,Yash Rathod,AR,India,No,Uncapped,30
+39,UAL9,Ankit Dabas,AR,India,No,Uncapped,30
+39,UAL9,Irfan ul-Haq,AR,India,No,Uncapped,30
+39,UAL9,Jitender Pal,AR,India,No,Uncapped,30
+39,UAL9,Jonty Sidhu,AR,India,No,Uncapped,30
+39,UAL9,Pavan Shankar,AR,India,No,Uncapped,30
+39,UAL9,Rohan Rana,AR,India,No,Uncapped,30
+39,UAL9,Siddhant Bansal,AR,India,No,Uncapped,30
+39,UAL9,Sumit Sharma,AR,India,No,Uncapped,30

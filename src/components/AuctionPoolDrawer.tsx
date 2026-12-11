@@ -195,89 +195,90 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
     const isActive = activePlayerId === player.id;
     if (isActive || player.status === 'NOMINATED') {
       return (
-        <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-[10px] uppercase tracking-wider animate-pulse">
+        <span className="px-2 py-0.5 rounded ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-black text-[10px] uppercase tracking-wider animate-pulse">
           ON BLOCK
         </span>
       );
     }
     if (player.status === 'SOLD') {
       return (
-        <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-[10px] uppercase tracking-wider">
+        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] uppercase tracking-wider">
           SOLD {player.soldTo ? `(${player.soldTo})` : ''}
         </span>
       );
     }
     if (player.status === 'UNSOLD') {
       return (
-        <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold text-[10px] uppercase tracking-wider">
+        <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px] uppercase tracking-wider">
           UNSOLD
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-bold text-[10px] uppercase tracking-wider">
+      <span className="px-2 py-0.5 rounded bg-slate-100 text-[#475569] border border-slate-200 font-bold text-[10px] uppercase tracking-wider">
         UPCOMING
       </span>
     );
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl bg-[#070D26] border-l border-amber-500/30 h-full flex flex-col shadow-2xl">
+    <div className="fixed inset-0 z-50 flex justify-end bg-[#0B1437]/40 backdrop-blur-sm animate-in fade-in duration-150">
+      <div className="w-full max-w-2xl bg-white border-l border-slate-200 h-full flex flex-col shadow-2xl text-[#0B1437]">
         {/* Header */}
-        <div className="p-4 bg-[#091136] border-b border-amber-500/30 flex items-center justify-between">
+        <div className="p-4 bg-white border-b border-slate-200 flex items-center justify-between relative">
+          <div className="absolute inset-x-0 bottom-0 h-[2px] ipl-gold-line pointer-events-none" />
           <div>
             <div className="flex items-center gap-2">
-              <Layers className="w-5 h-5 text-amber-400" />
-              <h2 className="text-base font-display font-black text-white uppercase tracking-wider">
+              <Layers className="w-5 h-5 text-[#A67C23]" />
+              <h2 className="text-base font-display font-black text-[#0B1437] uppercase tracking-wider">
                 Auction Pool Catalog
               </h2>
               {effectivePoolMode === 'SHORTLISTED' && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                  <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                <span className="px-2 py-0.5 rounded-full bg-white border border-[#DFC98E] text-[#8A6518] text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                  <Star className="w-2.5 h-2.5 fill-[#C59B38] text-[#C59B38]" />
                   Shortlisted Mode
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              Organized strictly from Set 1 (BA1) through Set 39 (UAL9).
+            <p className="text-[11px] text-[#475569] mt-0.5">
+              Organized strictly from Regular Sets (1–12) through Role-Grouped Accelerated Sets.
               {canManageShortlist ? ' Star players to build your Shortlist queue.' : ''}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#475569] hover:text-[#0B1437] transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Summary Counters */}
-        <div className="px-4 py-2.5 bg-[#050922] border-b border-white/10 flex flex-wrap items-center gap-2 text-xs font-display">
-          <span className="bg-[#0B143D] border border-white/10 text-slate-200 px-3 py-1 rounded-lg font-bold">
-            Total Uploaded: <strong className="text-white tabular-nums">{summary.totalUploaded}</strong>
+        <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs font-display">
+          <span className="bg-white border border-slate-200 text-[#475569] px-3 py-1 rounded-lg font-bold shadow-sm">
+            Total Uploaded: <strong className="text-[#0B1437] tabular-nums">{summary.totalUploaded}</strong>
           </span>
-          <span className="bg-amber-500/15 border border-amber-500/40 text-amber-300 px-3 py-1 rounded-lg font-bold flex items-center gap-1">
-            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-            Shortlisted: <strong className="text-white tabular-nums">{summary.shortlisted}</strong>
+          <span className="bg-white border border-[#DFC98E] text-[#8A6518] px-3 py-1 rounded-lg font-bold flex items-center gap-1 shadow-sm">
+            <Star className="w-3.5 h-3.5 fill-[#C59B38] text-[#C59B38]" />
+            Shortlisted: <strong className="text-[#0B1437] tabular-nums">{summary.shortlisted}</strong>
           </span>
-          <span className="bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 px-3 py-1 rounded-lg font-bold flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            Remaining: <strong className="text-white tabular-nums">{summary.remaining}</strong>
+          <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1 rounded-lg font-bold flex items-center gap-1 shadow-sm">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            Remaining: <strong className="text-[#0B1437] tabular-nums">{summary.remaining}</strong>
           </span>
         </div>
 
         {/* Search & Filters */}
-        <div className="p-3 bg-[#081031] border-b border-white/10 space-y-2.5">
+        <div className="p-3 bg-white border-b border-slate-200 space-y-2.5">
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-500" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search player name, country, or set code (e.g. BA1, AL1)..."
-                className="w-full bg-[#050922] border border-white/15 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#0B1437] placeholder-slate-400 focus:outline-none focus:border-[#C59B38]"
               />
             </div>
 
@@ -286,11 +287,11 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
               onClick={() => setShortlistedOnly((prev) => !prev)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 ${
                 shortlistedOnly
-                  ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-500/20'
-                  : 'bg-[#050922] text-amber-300 border-amber-500/30 hover:bg-[#0D1847]'
+                  ? 'ipl-gold-gradient text-[#0B1437] border-[#C59B38] shadow-sm'
+                  : 'bg-white text-[#8A6518] border-[#DFC98E] hover:bg-[#FAF7EF]'
               }`}
             >
-              <Star className={`w-3.5 h-3.5 ${shortlistedOnly ? 'fill-slate-950' : 'fill-amber-400 text-amber-400'}`} />
+              <Star className={`w-3.5 h-3.5 ${shortlistedOnly ? 'fill-[#0B1437]' : 'fill-[#C59B38] text-[#C59B38]'}`} />
               <span>Shortlisted Only ({summary.shortlisted})</span>
             </button>
           </div>
@@ -304,30 +305,30 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
                   onClick={() => setRoleFilter(rf)}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider border transition cursor-pointer ${
                     roleFilter === rf
-                      ? 'bg-amber-400 text-slate-950 border-amber-300'
-                      : 'bg-[#050922] text-slate-300 border-white/10 hover:border-amber-500/40'
+                      ? 'ipl-gold-gradient text-[#0B1437] border-[#C59B38]'
+                      : 'bg-slate-100 text-[#475569] border-slate-200 hover:border-[#DFC98E] hover:text-[#0B1437]'
                   }`}
                 >
                   {rf}
                 </button>
               ))}
             </div>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-[#475569]">
               {groupedSets.length} Set{groupedSets.length === 1 ? '' : 's'} shown
             </span>
           </div>
 
           {notice && (
-            <div className="px-3 py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs">
+            <div className="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-700 text-xs">
               {notice}
             </div>
           )}
         </div>
 
         {/* Grouped Sets List */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#F4F6FA]">
           {groupedSets.length === 0 ? (
-            <div className="text-center py-14 text-slate-400 text-xs">
+            <div className="text-center py-14 text-[#475569] text-xs">
               No players match the current search or filter settings.
             </div>
           ) : (
@@ -343,29 +344,29 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
               return (
                 <div
                   key={group.setCode}
-                  className="bg-[#0B143D]/70 border border-white/10 rounded-xl overflow-hidden"
+                  className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm"
                 >
                   {/* Set Header */}
                   <div
                     onClick={() => toggleCollapse(group.setCode)}
-                    className="w-full px-3 py-2 bg-[#0E1A4E] border-b border-white/10 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#132263] transition"
+                    className="w-full px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-100 transition"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       {isCollapsed ? (
-                        <ChevronRight className="w-4 h-4 text-amber-400 shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-[#A67C23] shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-amber-400 shrink-0" />
+                        <ChevronDown className="w-4 h-4 text-[#A67C23] shrink-0" />
                       )}
-                      <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-display font-black text-[11px] uppercase tracking-wider shrink-0">
+                      <span className="px-2 py-0.5 rounded ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-display font-black text-[11px] uppercase tracking-wider shrink-0">
                         Set {group.setNo} ({group.setCode})
                       </span>
-                      <span className="text-xs font-bold text-slate-200 truncate">
+                      <span className="text-xs font-bold text-[#0B1437] truncate">
                         {group.label}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[11px] text-slate-300 font-mono tabular-nums">
+                      <span className="text-[11px] text-[#475569] font-mono tabular-nums">
                         {setRemaining}/{group.players.length} left
                       </span>
                       {canManageShortlist && (
@@ -375,12 +376,12 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
                           disabled={busyKey === `set_${group.setCode}`}
                           className={`px-2 py-0.5 rounded text-[10px] font-bold border transition cursor-pointer flex items-center gap-1 ${
                             setAllStarred
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-400/50 hover:bg-rose-950/60 hover:text-rose-300'
-                              : 'bg-slate-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
+                              ? 'bg-[#FAF7EF] text-[#8A6518] border-[#C59B38] hover:bg-rose-50 hover:text-rose-700'
+                              : 'bg-white text-[#8A6518] border-[#DFC98E] hover:bg-[#FAF7EF]'
                           }`}
                           title={setAllStarred ? 'Clear all stars in set' : 'Star entire set'}
                         >
-                          <Star className={`w-3 h-3 ${setShortlistedCount > 0 ? 'fill-amber-400 text-amber-400' : ''}`} />
+                          <Star className={`w-3 h-3 ${setShortlistedCount > 0 ? 'fill-[#C59B38] text-[#C59B38]' : ''}`} />
                           <span>{setAllStarred ? 'Clear Set' : 'Star Set'}</span>
                         </button>
                       )}
@@ -389,7 +390,7 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
 
                   {/* Player Rows */}
                   {!isCollapsed && (
-                    <div className="divide-y divide-white/5">
+                    <div className="divide-y divide-slate-100">
                       {group.players.map((player) => {
                         const isStarred = !!player.isShortlisted;
                         const pCode = normalizeSetCode(player.setCode || player.set);
@@ -397,20 +398,23 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
                         return (
                           <div
                             key={player.id}
-                            className={`px-3 py-2 flex items-center justify-between gap-2 text-xs hover:bg-white/[0.03] transition ${
-                              isStarred ? 'bg-amber-500/[0.06]' : ''
+                            className={`px-3 py-2 flex items-center justify-between gap-2 text-xs hover:bg-slate-50 transition ${
+                              isStarred ? 'bg-[#FAF7EF]' : ''
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0 flex-1">
-                              <span className="px-1.5 py-0.5 rounded bg-[#050922] border border-amber-500/30 text-amber-300 font-mono font-bold text-[10px] shrink-0">
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-[#0B1437] font-mono font-bold text-[10px] tabular-nums shrink-0">
+                                #{player.origSrNo ?? '—'}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-white border border-[#DFC98E] text-[#8A6518] font-mono font-bold text-[10px] shrink-0">
                                 {pCode}
                               </span>
                               <div className="min-w-0">
-                                <div className="font-bold text-white truncate flex items-center gap-1.5">
+                                <div className="font-bold text-[#0B1437] truncate flex items-center gap-1.5">
                                   <span className="truncate">{player.name}</span>
                                   {player.isOverseas && (
                                     <span
-                                      className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[9px] font-bold uppercase shrink-0"
+                                      className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-sky-50 border border-sky-200 text-sky-700 text-[9px] font-bold uppercase shrink-0"
                                       title="Overseas Player"
                                     >
                                       <Plane className="w-2.5 h-2.5" />
@@ -418,10 +422,14 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                                  <span className="text-amber-300/90 font-semibold">{player.role}</span>
+                                <div className="text-[11px] text-[#475569] flex items-center gap-1.5 flex-wrap">
+                                  <span className="text-[#8A6518] font-semibold">{player.role}</span>
                                   <span>•</span>
                                   <span className="truncate">{player.country}</span>
+                                  <span>•</span>
+                                  <span className="px-1.5 py-0.2 rounded bg-slate-100 border border-slate-200 text-[#0B1437] font-mono font-bold text-[10px]">
+                                    SET {player.origSetNo ?? player.setNo ?? group.setNo} • {player.origSetCode || pCode}
+                                  </span>
                                   {player.cappedStatus && (
                                     <>
                                       <span>•</span>
@@ -433,7 +441,7 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-mono font-bold text-emerald-400 text-[11px] tabular-nums">
+                              <span className="font-mono font-bold text-emerald-700 text-[11px] tabular-nums">
                                 ₹{player.basePrice} L
                               </span>
                               {statusBadge(player)}
@@ -445,19 +453,19 @@ export const AuctionPoolDrawer: React.FC<AuctionPoolDrawerProps> = ({
                                   disabled={busyKey === player.id}
                                   className={`p-1.5 rounded-lg border transition cursor-pointer ${
                                     isStarred
-                                      ? 'bg-amber-500/20 border-amber-400 text-amber-400 hover:bg-amber-500/30 shadow-sm shadow-amber-500/20'
-                                      : 'bg-[#050922] border-white/10 text-slate-500 hover:text-amber-300 hover:border-amber-500/40'
+                                      ? 'bg-[#FAF7EF] border-[#C59B38] text-[#A67C23] hover:bg-[#F5EBD0] shadow-sm'
+                                      : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-[#A67C23] hover:border-[#DFC98E]'
                                   }`}
                                   title={isStarred ? 'Remove from Shortlist' : 'Add to Shortlist'}
                                 >
-                                  <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-amber-400 text-amber-400' : ''}`} />
+                                  <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-[#C59B38] text-[#C59B38]' : ''}`} />
                                 </button>
                               ) : isStarred ? (
                                 <span
-                                  className="p-1 text-amber-400"
+                                  className="p-1 text-[#C59B38]"
                                   title="Shortlisted by Host"
                                 >
-                                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                                  <Star className="w-3.5 h-3.5 fill-[#C59B38] text-[#C59B38]" />
                                 </span>
                               ) : null}
                             </div>

@@ -51,21 +51,21 @@ export const TeamChatTabs: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col h-full flex-1 min-h-[300px] shadow-xl backdrop-blur-md">
+    <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col h-full flex-1 min-h-[300px] shadow-sm text-[#0B1437]">
       {/* Tab Navigation */}
-      <div className="flex border-b border-slate-800 pb-2 gap-2">
+      <div className="flex border-b border-slate-200 pb-2 gap-2">
         <button
           onClick={() => setActiveChatTab('GLOBAL')}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition relative ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition relative cursor-pointer ${
             activeChatTab === 'GLOBAL'
-              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/40'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              ? 'bg-[#FAF7EF] text-[#8A6518] border border-[#DFC98E]'
+              : 'text-[#475569] hover:text-[#0B1437] hover:bg-slate-100'
           }`}
         >
           <Globe className="w-3.5 h-3.5" />
           <span>All Teams (Global)</span>
           {unreadGlobalCount > 0 && (
-            <span className="w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
+            <span className="w-4 h-4 rounded-full ipl-gold-gradient border border-[#C59B38] text-[#0B1437] text-[10px] font-black flex items-center justify-center">
               {unreadGlobalCount}
             </span>
           )}
@@ -74,16 +74,16 @@ export const TeamChatTabs: React.FC = () => {
         {franchise && (
           <button
             onClick={() => setActiveChatTab('TEAM')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition relative ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition relative cursor-pointer ${
               activeChatTab === 'TEAM'
-                ? 'bg-blue-500/10 text-blue-400 border border-blue-500/40'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-blue-50 text-blue-700 border border-blue-300'
+                : 'text-[#475569] hover:text-[#0B1437] hover:bg-slate-100'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
             <span>{franchise.shortName} Private</span>
             {unreadTeamCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-blue-500 text-white text-[10px] font-black flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center">
                 {unreadTeamCount}
               </span>
             )}
@@ -94,7 +94,7 @@ export const TeamChatTabs: React.FC = () => {
       {/* Messages Feed */}
       <div className="flex-1 overflow-y-auto py-3 space-y-2 pr-1 text-xs">
         {filteredMessages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-slate-500 italic text-center p-4">
+          <div className="h-full flex flex-col items-center justify-center text-[#475569] italic text-center p-4">
             <MessageSquare className="w-6 h-6 mb-1 opacity-40" />
             <span>No messages yet in this channel</span>
           </div>
@@ -107,12 +107,12 @@ export const TeamChatTabs: React.FC = () => {
             });
 
             return (
-              <div key={msg.id} className="flex flex-col bg-slate-950/70 rounded-lg p-2 border border-slate-800/70">
+              <div key={msg.id} className="flex flex-col bg-slate-50 rounded-lg p-2 border border-slate-200">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-slate-200">{msg.senderName}</span>
+                    <span className="font-bold text-[#0B1437]">{msg.senderName}</span>
                     {msg.senderRole === 'AUCTIONEER' && (
-                      <span className="bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[9px] font-bold px-1.5 py-0.2 rounded flex items-center gap-0.5">
+                      <span className="bg-[#FAF7EF] text-[#8A6518] border border-[#DFC98E] text-[9px] font-bold px-1.5 py-0.2 rounded flex items-center gap-0.5">
                         <Crown className="w-2.5 h-2.5" />
                         Auctioneer
                       </span>
@@ -121,18 +121,18 @@ export const TeamChatTabs: React.FC = () => {
                       <span
                         className="text-[9px] font-bold px-1.5 py-0.2 rounded border"
                         style={{
-                          backgroundColor: `${team.primaryColor}25`,
+                          backgroundColor: `${team.primaryColor}18`,
                           borderColor: team.primaryColor,
-                          color: team.primaryColor,
+                          color: team.code === 'CSK' ? '#92400E' : team.primaryColor,
                         }}
                       >
                         {team.code}
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-slate-500">{timeStr}</span>
+                  <span className="text-[10px] text-[#475569]">{timeStr}</span>
                 </div>
-                <p className="text-slate-300 leading-relaxed break-words">{msg.content}</p>
+                <p className="text-[#0B1437] leading-relaxed break-words">{msg.content}</p>
               </div>
             );
           })
@@ -141,7 +141,7 @@ export const TeamChatTabs: React.FC = () => {
       </div>
 
       {/* Input Field */}
-      <form onSubmit={handleSend} className="flex gap-2 pt-2 border-t border-slate-800">
+      <form onSubmit={handleSend} className="flex gap-2 pt-2 border-t border-slate-200">
         <input
           type="text"
           value={inputMessage}
@@ -151,12 +151,12 @@ export const TeamChatTabs: React.FC = () => {
               ? 'Message everyone in the Auction Room...'
               : `Message your ${franchise?.shortName || 'Team'} huddle...`
           }
-          className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60 transition"
+          className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-[#0B1437] placeholder-slate-400 focus:outline-none focus:border-[#C59B38] transition"
         />
         <button
           type="submit"
           disabled={!inputMessage.trim()}
-          className="bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:hover:bg-amber-500 text-slate-950 font-bold px-3 py-2 rounded-lg text-xs flex items-center justify-center transition"
+          className="ipl-gold-gradient border border-[#C59B38] hover:brightness-105 disabled:opacity-40 text-[#0B1437] font-bold px-3 py-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer"
         >
           <Send className="w-3.5 h-3.5" />
         </button>

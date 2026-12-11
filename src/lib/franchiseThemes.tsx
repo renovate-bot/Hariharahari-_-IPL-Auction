@@ -176,16 +176,42 @@ export function getFranchiseTheme(code?: FranchiseCode | string | null): Franchi
   return FRANCHISE_BROADCAST_THEMES[upper] || FRANCHISE_BROADCAST_THEMES.CSK;
 }
 
+const NEUTRAL_IPL_SILHOUETTE_THEME = {
+  code: 'IPL',
+  primaryColor: '#0B1437',
+  secondaryColor: '#F59E0B',
+  accentColor: '#FDE047',
+  textColor: '#FFFFFF',
+  background: 'radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.20) 0%, #F8FAFC 62%, #E2E8F0 100%)',
+  stripeColor: 'rgba(11, 20, 55, 0.05)',
+  watermarkColor: '#0B1437',
+};
+
 /**
  * Authentic IPL Broadcast Cricket Jersey & Player Silhouette
- * Replaces generic initials boxes with a stylized TV trading card silhouette.
+ * Uses neutral TATA IPL 2027 Navy & Gold styling until a franchise leads the bid.
  */
 export const BroadcastCricketSilhouette: React.FC<{
-  code: FranchiseCode | string;
+  code?: FranchiseCode | string | null;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }> = ({ code, size = 'md', className = '' }) => {
-  const theme = getFranchiseTheme(code);
+  const upper = code ? code.trim().toUpperCase() as FranchiseCode : null;
+  const matchedTheme = upper ? FRANCHISE_BROADCAST_THEMES[upper] : undefined;
+  const isNeutral = !matchedTheme;
+
+  const theme = matchedTheme
+    ? {
+        code: matchedTheme.code,
+        primaryColor: matchedTheme.primaryColor,
+        secondaryColor: matchedTheme.secondaryColor,
+        accentColor: matchedTheme.accentColor,
+        textColor: matchedTheme.textColor,
+        background: `radial-gradient(circle at 50% 35%, ${matchedTheme.primaryColor}35 0%, #070D26 80%)`,
+        stripeColor: 'rgba(255,255,255,0.08)',
+        watermarkColor: matchedTheme.primaryColor,
+      }
+    : NEUTRAL_IPL_SILHOUETTE_THEME;
 
   const sizeClasses = {
     sm: 'w-20 h-24',
@@ -195,24 +221,25 @@ export const BroadcastCricketSilhouette: React.FC<{
 
   return (
     <div
-      className={`relative flex items-center justify-center overflow-hidden rounded-xl select-none ${sizeClasses} ${className}`}
+      className={`relative flex items-center justify-center overflow-hidden rounded-xl select-none ${
+        isNeutral ? 'border border-amber-200/80' : ''
+      } ${sizeClasses} ${className}`}
       style={{
-        background: `radial-gradient(circle at 50% 35%, ${theme.primaryColor}35 0%, #070D26 80%)`,
+        background: theme.background,
       }}
     >
       {/* Stadium Diagonal Watermark Stripes */}
       <div
         className="absolute inset-0 opacity-15 pointer-events-none"
         style={{
-          backgroundImage:
-            'repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.08) 10px, rgba(255,255,255,0.08) 20px)',
+          backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 10px, ${theme.stripeColor} 10px, ${theme.stripeColor} 20px)`,
         }}
       />
 
-      {/* Background Watermark Franchise Code */}
+      {/* Background Watermark Code */}
       <span
         className="absolute bottom-1 font-display font-extrabold text-5xl md:text-6xl tracking-tighter opacity-15 pointer-events-none uppercase"
-        style={{ color: theme.primaryColor }}
+        style={{ color: theme.watermarkColor }}
       >
         {theme.code}
       </span>

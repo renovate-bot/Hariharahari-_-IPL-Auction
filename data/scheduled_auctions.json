@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "sched_1797013684518_kqds",
+    "title": "IPL 2027 Mini-Auction Main Stage",
+    "roomCode": "H5D1LJ",
+    "scheduledAt": "2026-12-11T19:27:00.000Z",
+    "appointedAuctioneerEmail": "hari12403@gmail.com",
+    "appointedAuctioneerName": "Hariharan (Auctioneer)",
+    "teamAssignments": {
+      "CSK": [
+        "hariharan12403@gmail.com"
+      ]
+    },
+    "status": "SCHEDULED",
+    "createdAt": "2026-12-11T18:28:04.486Z",
+    "notes": "Official mini-auction with ₹130 Cr purse and 25-player roster cap."
+  }
+]

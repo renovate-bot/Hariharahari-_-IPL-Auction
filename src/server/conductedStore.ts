@@ -29,6 +29,8 @@ const SESSIONS_FILE = path.join(DATA_DIR, 'conducted_sessions.json');
 
 const g = globalThis as unknown as {
   __ipl_conducted_sessions?: Map<string, ConductedSessionRecord>;
+  __ipl_conducted_disk_loaded?: boolean;
+  __ipl_conducted_save_timer?: ReturnType<typeof setTimeout> | null;
 };
 
 if (!g.__ipl_conducted_sessions) {
@@ -55,29 +57,63 @@ function loadFromDisk(): Map<string, ConductedSessionRecord> {
   return map;
 }
 
-function saveToDisk(sessions: ConductedSessionRecord[]): void {
+function ensureBootLoaded(): void {
+  if (g.__ipl_conducted_disk_loaded) return;
+  g.__ipl_conducted_disk_loaded = true;
+  const diskMap = loadFromDisk();
+  diskMap.forEach((v, k) => {
+    if (!g.__ipl_conducted_sessions!.has(k)) {
+      g.__ipl_conducted_sessions!.set(k, v);
+    }
+  });
+}
+
+function flushToDiskSync(): void {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(sessions, null, 2), 'utf8');
+    const all = Array.from(g.__ipl_conducted_sessions!.values()).sort(
+      (a, b) => b.updatedAt - a.updatedAt
+    );
+    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(all, null, 2), 'utf8');
   } catch (err) {
     console.warn('[conductedStore] Failed to save sessions to disk:', err);
   }
 }
 
-// Initial populate from disk on boot
-const diskMap = loadFromDisk();
-diskMap.forEach((v, k) => {
-  if (!g.__ipl_conducted_sessions!.has(k)) {
-    g.__ipl_conducted_sessions!.set(k, v);
+function scheduleSaveToDisk(immediate = false): void {
+  if (immediate) {
+    if (g.__ipl_conducted_save_timer) {
+      clearTimeout(g.__ipl_conducted_save_timer);
+      g.__ipl_conducted_save_timer = null;
+    }
+    flushToDiskSync();
+    return;
   }
-});
+
+  if (g.__ipl_conducted_save_timer) {
+    clearTimeout(g.__ipl_conducted_save_timer);
+  }
+  g.__ipl_conducted_save_timer = setTimeout(() => {
+    g.__ipl_conducted_save_timer = null;
+    const all = Array.from(g.__ipl_conducted_sessions!.values()).sort(
+      (a, b) => b.updatedAt - a.updatedAt
+    );
+    fs.promises
+      .mkdir(DATA_DIR, { recursive: true })
+      .then(() => fs.promises.writeFile(SESSIONS_FILE, JSON.stringify(all, null, 2), 'utf8'))
+      .catch((err) => console.warn('[conductedStore] Failed async save:', err));
+  }, 1500);
+}
+
+// Initial populate from disk on boot
+ensureBootLoaded();
 
 export function saveConductedSession(record: ConductedSessionRecord): void {
+  ensureBootLoaded();
   const code = record.roomCode.trim().toUpperCase();
-  const disk = loadFromDisk();
-  const existing = g.__ipl_conducted_sessions!.get(code) || disk.get(code);
+  const existing = g.__ipl_conducted_sessions!.get(code);
 
   const isCompleted =
     record.status === 'Completed' ||
@@ -147,32 +183,19 @@ export function saveConductedSession(record: ConductedSessionRecord): void {
 
   g.__ipl_conducted_sessions!.set(code, normalized);
 
-  // Sync to disk
-  const all = Array.from(g.__ipl_conducted_sessions!.values()).sort(
-    (a, b) => b.updatedAt - a.updatedAt
-  );
-  saveToDisk(all);
+  // Persist to disk (immediate on auction completion, debounced during live play)
+  scheduleSaveToDisk(isCompleted);
 }
 
 export function getAllConductedSessions(): ConductedSessionRecord[] {
-  // Merge in-memory with any freshly written disk entries
-  const currentDisk = loadFromDisk();
-  currentDisk.forEach((v, k) => {
-    if (!g.__ipl_conducted_sessions!.has(k)) {
-      g.__ipl_conducted_sessions!.set(k, v);
-    }
-  });
-
+  ensureBootLoaded();
   return Array.from(g.__ipl_conducted_sessions!.values()).sort(
     (a, b) => b.updatedAt - a.updatedAt
   );
 }
 
 export function getConductedSession(roomCode: string): ConductedSessionRecord | null {
+  ensureBootLoaded();
   const code = roomCode.trim().toUpperCase();
-  const mem = g.__ipl_conducted_sessions!.get(code);
-  if (mem) return mem;
-
-  const disk = loadFromDisk();
-  return disk.get(code) || null;
+  return g.__ipl_conducted_sessions!.get(code) || null;
 }

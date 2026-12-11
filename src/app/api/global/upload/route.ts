@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
             c,
             room.auctioneerId || room.hostId || 'admin',
             players.map((p, idx) => {
-              const resolved = resolveSetMetadata(p.setCode || p.set, p.setNo, idx + 1);
+              const resolved = resolveSetMetadata(p.setCode || p.set, p.setNo, idx + 1, p.phase);
               return {
                 name: p.name,
                 role: p.role,
@@ -90,6 +90,10 @@ export async function POST(req: NextRequest) {
                 set: resolved.setCode,
                 setNo: resolved.setNo,
                 setCode: resolved.setCode,
+                origSrNo: Number(p.origSrNo) || idx + 1,
+                origSetNo: Number(p.origSetNo) || resolved.setNo,
+                origSetCode: p.origSetCode || resolved.setCode,
+                phase: p.phase || resolved.phase || 'REGULAR',
                 cappedStatus: p.cappedStatus || (p.isOverseas ? 'Capped' : 'Uncapped'),
                 isShortlisted: !!p.isShortlisted,
                 previousTeam: p.previousTeam || null,

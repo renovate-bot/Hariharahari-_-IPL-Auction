@@ -83,12 +83,100 @@ const SafeParticipantSpeakerIndicator: React.FC<{
   );
 };
 
+/**
+ * Clean 3-row non-overlapping tile shell:
+ * Top role/team bar -> Center avatar or live video frame -> Bottom name + mic status row.
+ */
+const VideoTileShell: React.FC<{
+  headerLabel: string;
+  headerBg?: string;
+  headerTextColor?: string;
+  isAuctioneer?: boolean;
+  isSpeaking: boolean;
+  isCameraHighlighted?: boolean;
+  isHandRaised?: boolean;
+  hasCamera?: boolean;
+  activeEmoji?: string | null;
+  displayName: string;
+  micIcon: React.ReactNode;
+  children: React.ReactNode;
+}> = ({
+  headerLabel,
+  headerBg,
+  headerTextColor,
+  isAuctioneer,
+  isSpeaking,
+  isCameraHighlighted,
+  isHandRaised,
+  hasCamera,
+  activeEmoji,
+  displayName,
+  micIcon,
+  children,
+}) => (
+  <div
+    className={`snap-start w-[124px] sm:w-[140px] h-[88px] sm:h-[96px] rounded-xl overflow-hidden bg-white border transition shadow-md shrink-0 flex flex-col relative ${
+      isSpeaking
+        ? 'border-emerald-500 ring-2 ring-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
+        : isAuctioneer
+        ? 'border-[#DFC98E]'
+        : isCameraHighlighted
+        ? 'border-emerald-500/70'
+        : 'border-slate-200'
+    }`}
+  >
+    {/* Top Role / Team Header Bar */}
+    <div
+      className="h-5 px-1.5 flex items-center justify-between gap-1 shrink-0 border-b border-slate-200"
+      style={{
+        background: isAuctioneer
+          ? 'linear-gradient(90deg, #FDFBF4 0%, #E8D5A3 55%, #C59B38 100%)'
+          : headerBg || '#F1F5F9',
+        color: isAuctioneer ? '#0B1437' : headerTextColor || '#0B1437',
+      }}
+    >
+      <span className="text-[9px] font-display font-black uppercase tracking-wider truncate flex items-center gap-1">
+        {isAuctioneer && <Crown className="w-2.5 h-2.5 shrink-0" />}
+        <span className="truncate">{headerLabel}</span>
+      </span>
+      {isHandRaised && (
+        <span className="text-[9px] bg-white border border-[#C59B38] text-[#0B1437] font-black px-1 rounded leading-tight shrink-0">
+          ✋
+        </span>
+      )}
+    </div>
+
+    {/* Center Avatar / Video Frame */}
+    <div className="flex-1 min-h-0 relative flex items-center justify-center overflow-hidden bg-slate-50">
+      {children}
+      {activeEmoji && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none bg-white/40">
+          <span className="text-2xl animate-bounce drop-shadow-md">{activeEmoji}</span>
+        </div>
+      )}
+    </div>
+
+    {/* Bottom Name + Mic Status Row */}
+    <div className="h-5 px-1.5 bg-white border-t border-slate-200 flex items-center justify-between gap-1 shrink-0">
+      <span className="text-[10px] font-semibold text-[#0B1437] truncate min-w-0">
+        {displayName}
+      </span>
+      <div className="flex items-center gap-1 shrink-0">
+        {hasCamera && <Video className="w-2.5 h-2.5 text-emerald-600" />}
+        {isSpeaking && <AudioEqualizer />}
+        {micIcon}
+      </div>
+    </div>
+  </div>
+);
+
 // Sub-component for Other Connected Participants
 const ParticipantTile = memo<{
   user: RoomUser;
   activeSpeakers: string[];
   activeCameras: Array<{ userId: string; isCameraActive: boolean }>;
-}>(({ user, activeSpeakers, activeCameras }) => {
+  activeEmoji?: string | null;
+}>(({ user, activeSpeakers, activeCameras, activeEmoji }) => {
   const team = user.franchiseCode ? FRANCHISES[user.franchiseCode as FranchiseCode] : null;
   const track = useRemoteVideoTrack(user.id);
   const hasCamera = !!track || activeCameras.some((c) => c.userId === user.id && c.isCameraActive);
@@ -101,107 +189,49 @@ const ParticipantTile = memo<{
       userId={user.id}
     >
       {(isSpeaking) => (
-        <div
-          className={`relative aspect-video h-[92px] rounded-xl overflow-hidden bg-slate-900 border transition shadow shrink-0 flex items-center justify-center ${
-            isSpeaking
-              ? 'border-emerald-400 ring-2 ring-emerald-400 shadow-[0_0_16px_rgba(52,211,153,0.65)]'
-              : hasCamera
-              ? 'border-emerald-500/60 shadow-emerald-900/10'
-              : 'border-slate-800/80 hover:border-slate-700'
-          }`}
+        <VideoTileShell
+          headerLabel={team ? `${team.code} Table` : user.role === 'AUCTIONEER' ? 'AUCTIONEER' : 'Spectator'}
+          headerBg={team ? team.primaryColor : '#0B1545'}
+          headerTextColor={team ? team.textColor : '#E2E8F0'}
+          isAuctioneer={user.role === 'AUCTIONEER'}
+          isSpeaking={isSpeaking}
+          isCameraHighlighted={hasCamera}
+          isHandRaised={!!user.handRaised}
+          hasCamera={hasCamera}
+          activeEmoji={activeEmoji}
+          displayName={user.name}
+          micIcon={
+            isSpeaking ? (
+              <Mic className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />
+            ) : (
+              <MicOff className="w-2.5 h-2.5 text-slate-500" />
+            )
+          }
         >
           {track ? (
             <RemoteVideoElement track={track} />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-950 p-2 text-center relative overflow-hidden">
-              {/* Ambient Franchise Glow */}
+            <div className="w-full h-full flex items-center justify-center relative">
               {team && (
                 <div
-                  className={`absolute inset-0 blur-xl pointer-events-none ${
-                    isSpeaking ? 'opacity-30' : 'opacity-15'
-                  }`}
+                  className="absolute inset-0 blur-lg opacity-25 pointer-events-none"
                   style={{ backgroundColor: isSpeaking ? '#34D399' : team.primaryColor }}
                 />
               )}
-
               {user.franchiseCode ? (
-                <div
-                  className={`relative z-10 flex items-center justify-center ${
-                    isSpeaking ? 'rounded-2xl ring-2 ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]' : ''
-                  }`}
-                >
-                  <div
-                    className={`absolute -inset-1 rounded-2xl blur-sm ${
-                      isSpeaking ? 'bg-emerald-400 opacity-80' : 'opacity-60'
-                    }`}
-                    style={{ backgroundColor: isSpeaking ? '#34D399' : team?.primaryColor || '#3B82F6' }}
-                  />
-                  <FranchiseLogo code={user.franchiseCode} size="md" className="relative shadow-lg ring-1 ring-white/10" />
-                </div>
+                <FranchiseLogo code={user.franchiseCode} size="sm" className="relative z-10 shadow" />
               ) : user.role === 'AUCTIONEER' ? (
-                <div
-                  className={`relative z-10 w-9 h-9 rounded-xl bg-amber-500/20 border flex items-center justify-center shadow-lg ${
-                    isSpeaking
-                      ? 'border-emerald-400 ring-2 ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]'
-                      : 'border-amber-400/40'
-                  }`}
-                >
-                  <Gavel className={`w-5 h-5 ${isSpeaking ? 'text-emerald-400' : 'text-amber-400'}`} />
+                <div className="w-7 h-7 rounded-lg ipl-gold-gradient flex items-center justify-center text-[#070D26]">
+                  <Gavel className="w-4 h-4" />
                 </div>
               ) : (
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-xs shadow-md border ${
-                    isSpeaking
-                      ? 'ring-2 ring-emerald-400 border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]'
-                      : 'border-slate-700'
-                  }`}
-                  style={{
-                    backgroundColor: isSpeaking ? '#059669' : team ? team.primaryColor : '#475569',
-                  }}
-                >
+                <div className="w-7 h-7 rounded-lg bg-[#122263] border border-white/15 flex items-center justify-center text-white font-display font-black text-xs">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
               )}
-
-              <div className="flex items-center gap-1 mt-1 max-w-[110px] relative z-10">
-                <span className="text-[10px] font-semibold text-slate-300 truncate">
-                  {user.name}
-                </span>
-                {isSpeaking && <AudioEqualizer />}
-              </div>
             </div>
           )}
-
-          {/* Franchise Tag */}
-          <div className="absolute top-1 left-1 bg-slate-950/80 text-[8px] font-bold px-1.5 py-0.2 rounded border border-slate-800 flex items-center gap-1 text-slate-400">
-            {team ? <span style={{ color: team.primaryColor }}>{team.code}</span> : <span>Lobby</span>}
-          </div>
-
-          {/* Hand Raised Badge */}
-          {user.handRaised && (
-            <div className="absolute top-1 right-1 bg-amber-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-lg shadow-amber-500/50 ring-2 ring-amber-300 animate-bounce">
-              <span>✋</span>
-              <span className="text-[8px] font-black uppercase">Hand Up</span>
-            </div>
-          )}
-
-          {/* Camera Live Indicator */}
-          {hasCamera && (
-            <div className="absolute bottom-1 left-1 bg-emerald-500/90 text-slate-950 text-[7px] font-black px-1 rounded flex items-center gap-0.5 shadow">
-              <Video className="w-2 h-2" />
-              <span>CAM</span>
-            </div>
-          )}
-
-          {/* Speaking / Mic Status Indicator */}
-          <div className="absolute bottom-1 right-1 bg-slate-950/80 px-1 py-0.5 rounded text-[8px] flex items-center gap-0.5 border border-slate-800">
-            {isSpeaking ? (
-              <Mic className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />
-            ) : (
-              <MicOff className="w-2.5 h-2.5 text-slate-500" />
-            )}
-          </div>
-        </div>
+        </VideoTileShell>
       )}
     </SafeParticipantSpeakerIndicator>
   );
@@ -220,6 +250,7 @@ const AuctioneerTile = memo<{
   isMounted: boolean;
   activeSpeakers: string[];
   micRoute: string;
+  activeEmoji?: string | null;
 }>(({
   isAuctioneer,
   auctioneerUser,
@@ -230,6 +261,7 @@ const AuctioneerTile = memo<{
   isMounted,
   activeSpeakers,
   micRoute,
+  activeEmoji,
 }) => {
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const auctioneerTrack = useRemoteVideoTrack(!isAuctioneer && auctioneerId ? auctioneerId : undefined);
@@ -246,6 +278,12 @@ const AuctioneerTile = memo<{
     }
   }, [localStream, isCameraActive, isAuctioneer]);
 
+  const displayName = isMounted
+    ? isAuctioneer
+      ? `${userName} (You)`
+      : auctioneerUser?.name || 'Auctioneer'
+    : 'Auctioneer';
+
   return (
     <SafeParticipantSpeakerIndicator
       participant={participant}
@@ -253,14 +291,26 @@ const AuctioneerTile = memo<{
       userId={auctioneerId || ''}
     >
       {(isSpeaking) => (
-        <div
-          className={`relative aspect-video h-[92px] rounded-xl overflow-hidden bg-slate-900 border-2 transition shadow-lg shrink-0 flex items-center justify-center ${
-            isSpeaking
-              ? 'border-emerald-400 ring-2 ring-emerald-400 shadow-[0_0_16px_rgba(52,211,153,0.65)]'
-              : isAuctioneer
-              ? 'border-amber-400 ring-2 ring-amber-500/30 shadow-amber-500/20'
-              : 'border-amber-500/50 shadow-amber-500/10'
-          }`}
+        <VideoTileShell
+          headerLabel="AUCTIONEER"
+          isAuctioneer
+          isSpeaking={isSpeaking}
+          hasCamera={isMounted && ((isAuctioneer && isCameraActive && !!localStream) || !!auctioneerTrack)}
+          activeEmoji={activeEmoji}
+          displayName={displayName}
+          micIcon={
+            isSpeaking ? (
+              <Mic className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />
+            ) : isMounted && isAuctioneer ? (
+              micRoute === 'MUTED' ? (
+                <MicOff className="w-2.5 h-2.5 text-rose-400" />
+              ) : (
+                <Mic className="w-2.5 h-2.5 text-blue-400" />
+              )
+            ) : (
+              <MicOff className="w-2.5 h-2.5 text-slate-500" />
+            )
+          }
         >
           {isMounted && isAuctioneer && isCameraActive && localStream ? (
             <video
@@ -273,63 +323,13 @@ const AuctioneerTile = memo<{
           ) : !isAuctioneer && auctioneerTrack ? (
             <RemoteVideoElement track={auctioneerTrack} />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-amber-950/20 to-slate-950 p-2 text-center relative overflow-hidden">
-              {/* Ambient Gold / Emerald Glow */}
-              <div
-                className={`absolute inset-0 blur-xl pointer-events-none ${
-                  isSpeaking ? 'bg-emerald-500/20' : 'bg-amber-500/10'
-                }`}
-              />
-              <div className="relative z-10 flex items-center justify-center">
-                <div
-                  className={`w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center text-slate-950 shadow-lg ${
-                    isSpeaking
-                      ? 'ring-2 ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]'
-                      : 'shadow-amber-500/30 ring-2 ring-amber-400/50'
-                  }`}
-                >
-                  <Gavel className="w-5 h-5 text-slate-950" />
-                </div>
-                <div className="absolute -bottom-1 -right-1 bg-amber-400 text-slate-950 p-0.5 rounded-full shadow">
-                  <Crown className="w-2.5 h-2.5" />
-                </div>
-              </div>
-              <div className="flex items-center gap-1 mt-1 max-w-[110px] relative z-10" suppressHydrationWarning>
-                <span className="text-[10px] font-bold text-amber-300 truncate">
-                  {isMounted
-                    ? isAuctioneer
-                      ? `${userName} (You)`
-                      : auctioneerUser
-                      ? auctioneerUser.name
-                      : 'Auctioneer'
-                    : 'Auctioneer'}
-                </span>
-                {isSpeaking && <AudioEqualizer />}
+            <div className="w-full h-full flex items-center justify-center relative">
+              <div className="w-8 h-8 rounded-lg ipl-gold-gradient flex items-center justify-center text-[#070D26] shadow">
+                <Gavel className="w-4 h-4" />
               </div>
             </div>
           )}
-
-          {/* Live Broadcast Badge */}
-          <div className="absolute top-1 left-1 bg-amber-500 text-slate-950 text-[8px] font-black px-1.5 py-0.2 rounded flex items-center gap-1 shadow">
-            <Crown className="w-2.5 h-2.5" />
-            <span>AUCTIONEER</span>
-          </div>
-
-          {/* Mic Status */}
-          <div className="absolute bottom-1 right-1 bg-slate-950/80 px-1 py-0.5 rounded text-[8px] flex items-center gap-0.5 border border-slate-800">
-            {isSpeaking ? (
-              <Mic className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />
-            ) : isMounted && isAuctioneer ? (
-              micRoute === 'MUTED' ? (
-                <MicOff className="w-2.5 h-2.5 text-rose-400" />
-              ) : (
-                <Mic className="w-2.5 h-2.5 text-blue-400" />
-              )
-            ) : (
-              <MicOff className="w-2.5 h-2.5 text-slate-500" />
-            )}
-          </div>
-        </div>
+        </VideoTileShell>
       )}
     </SafeParticipantSpeakerIndicator>
   );
@@ -347,6 +347,7 @@ const LocalUserTile = memo<{
   isHandRaised?: boolean;
   micRoute: string;
   activeSpeakers: string[];
+  activeEmoji?: string | null;
 }>(({
   userId,
   userName,
@@ -356,6 +357,7 @@ const LocalUserTile = memo<{
   isHandRaised,
   micRoute,
   activeSpeakers,
+  activeEmoji,
 }) => {
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const participant = useLiveKitParticipant(userId);
@@ -379,14 +381,25 @@ const LocalUserTile = memo<{
       userId={userId}
     >
       {(isSpeaking) => (
-        <div
-          className={`relative aspect-video h-[92px] rounded-xl overflow-hidden bg-slate-900 border transition shadow-lg shrink-0 flex items-center justify-center ${
-            isSpeaking
-              ? 'border-emerald-400 ring-2 ring-emerald-400 shadow-[0_0_16px_rgba(52,211,153,0.65)]'
-              : isCameraActive
-              ? 'border-emerald-500 ring-2 ring-emerald-500/20'
-              : 'border-slate-800'
-          }`}
+        <VideoTileShell
+          headerLabel={franchise ? `${franchise.code} Table` : 'Spectator'}
+          headerBg={franchise ? franchise.primaryColor : '#0B1545'}
+          headerTextColor={franchise ? franchise.textColor : '#E2E8F0'}
+          isSpeaking={isSpeaking}
+          isCameraHighlighted={isCameraActive}
+          isHandRaised={!!isHandRaised}
+          hasCamera={isCameraActive}
+          activeEmoji={activeEmoji}
+          displayName={`${userName} (You)`}
+          micIcon={
+            isSpeaking ? (
+              <Mic className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />
+            ) : micRoute === 'MUTED' ? (
+              <MicOff className="w-2.5 h-2.5 text-rose-400" />
+            ) : (
+              <Mic className="w-2.5 h-2.5 text-blue-400" />
+            )
+          }
         >
           {isCameraActive && localStream ? (
             <video
@@ -397,89 +410,23 @@ const LocalUserTile = memo<{
               className="w-full h-full object-cover transform -scale-x-100"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-950 p-2 text-center relative overflow-hidden">
-              {/* Ambient Franchise Glow */}
+            <div className="w-full h-full flex items-center justify-center relative">
               {franchise && (
                 <div
-                  className={`absolute inset-0 blur-xl pointer-events-none ${
-                    isSpeaking ? 'opacity-30' : 'opacity-20'
-                  }`}
+                  className="absolute inset-0 blur-lg opacity-25 pointer-events-none"
                   style={{ backgroundColor: isSpeaking ? '#34D399' : franchise.primaryColor }}
                 />
               )}
-
               {franchiseCode ? (
-                <div
-                  className={`relative z-10 flex items-center justify-center ${
-                    isSpeaking ? 'rounded-2xl ring-2 ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]' : ''
-                  }`}
-                >
-                  <div
-                    className={`absolute -inset-1 rounded-2xl blur-sm ${
-                      isSpeaking ? 'bg-emerald-400 opacity-80' : 'opacity-60'
-                    }`}
-                    style={{ backgroundColor: isSpeaking ? '#34D399' : franchise?.primaryColor || '#3B82F6' }}
-                  />
-                  <FranchiseLogo code={franchiseCode} size="md" className="relative shadow-lg ring-1 ring-white/10" />
-                </div>
+                <FranchiseLogo code={franchiseCode} size="sm" className="relative z-10 shadow" />
               ) : (
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-xs shadow-md border ${
-                    isSpeaking
-                      ? 'ring-2 ring-emerald-400 border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]'
-                      : 'border-slate-700'
-                  }`}
-                  style={{
-                    backgroundColor: isSpeaking ? '#059669' : '#3B82F6',
-                  }}
-                  suppressHydrationWarning
-                >
+                <div className="w-7 h-7 rounded-lg bg-[#122263] border border-white/15 flex items-center justify-center text-white font-display font-black text-xs">
                   {(userName || 'U').charAt(0).toUpperCase()}
                 </div>
               )}
-
-              <div className="flex items-center gap-1 mt-1 max-w-[110px] relative z-10" suppressHydrationWarning>
-                <span className="text-[10px] font-bold text-slate-200 truncate">
-                  {userName} (You)
-                </span>
-                {isSpeaking && <AudioEqualizer />}
-              </div>
             </div>
           )}
-
-          {/* Franchise Tag */}
-          <div
-            className="absolute top-1 left-1 bg-slate-950/80 text-[8px] font-bold px-1.5 py-0.2 rounded border border-slate-800 flex items-center gap-1 text-slate-300"
-            suppressHydrationWarning
-          >
-            {franchise ? (
-              <span style={{ color: franchise.primaryColor }}>
-                {franchise.code} Table
-              </span>
-            ) : (
-              <span>Spectator</span>
-            )}
-          </div>
-
-          {/* Hand Raised Badge */}
-          {isHandRaised && (
-            <div className="absolute top-1 right-1 bg-amber-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-lg shadow-amber-500/50 ring-2 ring-amber-300 animate-bounce">
-              <span>✋</span>
-              <span className="text-[8px] font-black uppercase">Hand Up</span>
-            </div>
-          )}
-
-          {/* Mic Status */}
-          <div className="absolute bottom-1 right-1 bg-slate-950/80 px-1 py-0.5 rounded text-[8px] flex items-center gap-0.5 border border-slate-800">
-            {isSpeaking ? (
-              <Mic className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />
-            ) : micRoute === 'MUTED' ? (
-              <MicOff className="w-2.5 h-2.5 text-rose-400" />
-            ) : (
-              <Mic className="w-2.5 h-2.5 text-blue-400" />
-            )}
-          </div>
-        </div>
+        </VideoTileShell>
       )}
     </SafeParticipantSpeakerIndicator>
   );
@@ -498,6 +445,7 @@ export const VideoCallStrip: React.FC = memo(() => {
     activeCameras,
     micRoute,
     isHandRaised,
+    reactions,
   } = useAuctionStore();
 
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
@@ -519,15 +467,26 @@ export const VideoCallStrip: React.FC = memo(() => {
   const isAuctioneer = !!userId && room?.auctioneerId === userId;
   const auctioneerUser = room?.auctioneerId && room?.users ? room.users[room.auctioneerId] : null;
 
-  // Build list of other participants safely
+  const activeEmojiByUserId: Record<string, string> = {};
+  for (const r of reactions) {
+    if (r.userId) {
+      activeEmojiByUserId[r.userId] = r.emoji;
+    }
+  }
+
+  // Strictly filter active participants & cameras against live room.users
   const otherUsers = room?.users
     ? Object.values(room.users).filter(
-        (u) => u?.id !== userId && u?.id !== room?.auctioneerId && u?.isOnline
+        (u) => u?.id && u.id !== userId && u.id !== room?.auctioneerId && u.isOnline
       )
     : [];
 
+  const liveCameras = (activeCameras || []).filter(
+    (c) => !!room?.users?.[c.userId]?.isOnline
+  );
+
   return (
-    <div className="w-full flex items-center gap-2.5 overflow-x-auto py-1 px-1 scrollbar-thin scrollbar-thumb-slate-800 shrink-0">
+    <div className="w-full flex items-center gap-2 overflow-x-auto snap-x no-scrollbar py-1 px-0.5 shrink-0">
       {/* 1. AUCTIONEER TILE */}
       <AuctioneerTile
         isAuctioneer={isAuctioneer}
@@ -539,6 +498,7 @@ export const VideoCallStrip: React.FC = memo(() => {
         isMounted={isMounted}
         activeSpeakers={activeSpeakers}
         micRoute={micRoute}
+        activeEmoji={room?.auctioneerId ? activeEmojiByUserId[room.auctioneerId] || null : null}
       />
 
       {/* 2. LOCAL USER TILE (If mounted and not auctioneer) */}
@@ -552,6 +512,7 @@ export const VideoCallStrip: React.FC = memo(() => {
           isHandRaised={isHandRaised}
           micRoute={micRoute}
           activeSpeakers={activeSpeakers}
+          activeEmoji={userId ? activeEmojiByUserId[userId] || null : null}
         />
       )}
 
@@ -561,7 +522,8 @@ export const VideoCallStrip: React.FC = memo(() => {
           key={u.id}
           user={u}
           activeSpeakers={activeSpeakers}
-          activeCameras={activeCameras || []}
+          activeCameras={liveCameras}
+          activeEmoji={activeEmojiByUserId[u.id] || null}
         />
       ))}
     </div>

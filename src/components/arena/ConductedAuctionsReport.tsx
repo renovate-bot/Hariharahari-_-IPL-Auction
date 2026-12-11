@@ -479,24 +479,24 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
   // -------------------------------------------------------------
   if (!selectedRoomCode) {
     return (
-      <div className="space-y-6 animate-in fade-in">
+      <div className="space-y-6 animate-in fade-in text-[#0B1437]">
         {/* Top Header & Search Bar */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl backdrop-blur-md">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+        <div className="bg-white border-2 border-[#DFC98E] rounded-2xl p-6 shadow-md">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20 flex items-center gap-1">
-                  <Trophy className="w-3 h-3 text-amber-400" />
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#8A6518] bg-[#FAF7EF] px-2.5 py-0.5 rounded border border-[#DFC98E] flex items-center gap-1">
+                  <Trophy className="w-3 h-3 text-[#A67C23]" />
                   Historical Archive
                 </span>
-                <span className="text-xs text-slate-400 font-mono">
+                <span className="text-xs text-[#475569] font-mono">
                   {sessions.length} Recorded Sessions
                 </span>
               </div>
-              <h2 className="text-2xl font-black text-white tracking-tight">
+              <h2 className="text-2xl font-black text-[#0B1437] tracking-tight">
                 Conducted Auctions Directory
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#475569] mt-1">
                 Inspect complete chronological hammer logs, sold & unsold player registers, and final franchise rosters for any solo test or multiplayer room.
               </p>
             </div>
@@ -506,7 +506,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
               <button
                 onClick={fetchSessionsList}
                 disabled={isSessionsLoading}
-                className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
+                className="bg-slate-100 hover:bg-slate-200 text-[#0B1437] border border-slate-200 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isSessionsLoading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -518,33 +518,33 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
           <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
             <form onSubmit={handleLoadManualCode} className="flex-1 w-full flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={inputCode}
                   onChange={(e) => setInputCode(e.target.value.toUpperCase())}
                   placeholder="Enter or search Room Code (e.g. GLZ8PJ, SOLO-923)..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition font-mono uppercase"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-4 py-2.5 text-xs text-[#0B1437] placeholder-slate-400 focus:outline-none focus:border-[#C59B38] transition font-mono uppercase"
                 />
               </div>
               <button
                 type="submit"
-                className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0 shadow-lg shadow-amber-500/20"
+                className="ipl-gold-gradient border border-[#C59B38] hover:brightness-105 text-[#0B1437] font-black text-xs px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0 shadow-sm"
               >
                 Load Session Report
               </button>
             </form>
 
             {/* Mode Filter Pills */}
-            <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 p-1 rounded-xl shrink-0">
+            <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 p-1 rounded-xl shrink-0">
               {(['ALL', 'Multiplayer', 'Solo Test'] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setModeFilter(mode)}
                   className={`text-[11px] font-bold px-3 py-1.5 rounded-lg transition cursor-pointer ${
                     modeFilter === mode
-                      ? 'bg-amber-500 text-slate-950 shadow-sm'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'ipl-gold-gradient text-[#0B1437] border border-[#C59B38] shadow-sm'
+                      : 'text-[#475569] hover:text-[#0B1437]'
                   }`}
                 >
                   {mode === 'ALL' ? 'All Modes' : mode}
@@ -557,22 +557,22 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
         {/* Master Sessions Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {isSessionsLoading ? (
-            <div className="col-span-full py-16 text-center text-slate-500 bg-slate-900/40 rounded-2xl border border-slate-800">
-              <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-amber-400" />
-              <p className="font-bold text-sm text-slate-300">Loading conducted auction sessions...</p>
+            <div className="col-span-full py-16 text-center text-[#475569] bg-white rounded-2xl border border-slate-200">
+              <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#A67C23]" />
+              <p className="font-bold text-sm text-[#0B1437]">Loading conducted auction sessions...</p>
             </div>
           ) : filteredSessions.length === 0 ? (
-            <div className="col-span-full py-16 text-center text-slate-500 bg-slate-900/40 rounded-2xl border border-slate-800 space-y-3">
-              <Trophy className="w-10 h-10 mx-auto opacity-30 text-amber-400" />
-              <p className="font-bold text-sm text-slate-300">No matching auction sessions found</p>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <div className="col-span-full py-16 text-center text-[#475569] bg-white rounded-2xl border border-slate-200 space-y-3">
+              <Trophy className="w-10 h-10 mx-auto opacity-30 text-[#A67C23]" />
+              <p className="font-bold text-sm text-[#0B1437]">No matching auction sessions found</p>
+              <p className="text-xs text-[#475569] max-w-sm mx-auto">
                 Conduct an auction in Solo Test or create a Multiplayer room to see it archived here.
               </p>
               <div className="pt-2">
                 <button
                   onClick={fetchSessionsList}
                   disabled={isSessionsLoading}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-md shadow-amber-500/20 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ipl-gold-gradient border border-[#C59B38] hover:brightness-105 text-[#0B1437] font-black text-xs transition shadow-sm cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isSessionsLoading ? 'animate-spin' : ''}`} />
                   <span>Scan & Refresh Sessions</span>
@@ -584,14 +584,14 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
               <div
                 key={s.roomCode}
                 onClick={() => fetchRoomReport(s.roomCode)}
-                className="bg-slate-900/90 border border-slate-800/90 hover:border-amber-500/60 hover:bg-slate-900 rounded-2xl p-5 shadow-xl transition-all duration-200 cursor-pointer group flex flex-col justify-between gap-4"
+                className="bg-white border border-slate-200 hover:border-[#C59B38] rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col justify-between gap-4"
               >
                 <div>
                   {/* Top Bar: Room Code, Mode, Status */}
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400 group-hover:animate-ping" />
-                      <span className="font-mono text-lg font-black text-amber-400 tracking-wider">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#C59B38] group-hover:animate-ping" />
+                      <span className="font-mono text-lg font-black text-[#8A6518] tracking-wider">
                         {s.roomCode}
                       </span>
                     </div>
@@ -599,15 +599,15 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                     <div className="flex items-center gap-1.5">
                       <span className={`text-[10px] font-black px-2 py-0.5 rounded uppercase border ${
                         s.mode === 'Solo Test'
-                          ? 'bg-purple-950 text-purple-300 border-purple-800'
-                          : 'bg-blue-950 text-blue-300 border-blue-800'
+                          ? 'bg-purple-50 text-purple-700 border-purple-200'
+                          : 'bg-blue-50 text-blue-700 border-blue-200'
                       }`}>
                         {s.mode}
                       </span>
                       <span className={`text-[10px] font-black px-2 py-0.5 rounded uppercase border ${
                         s.status === 'Completed'
-                          ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
-                          : 'bg-amber-950 text-amber-300 border-amber-800'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-[#FAF7EF] text-[#8A6518] border-[#DFC98E]'
                       }`}>
                         {s.status}
                       </span>
@@ -615,24 +615,24 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                   </div>
 
                   {/* Date & Time */}
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-3">
-                    <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                  <div className="flex items-center gap-1.5 text-xs text-[#475569] mb-3">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
                     <span>{s.formattedDate}</span>
                   </div>
 
                   {/* KPI Metrics */}
-                  <div className="grid grid-cols-3 gap-2 py-2 bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80 text-center">
+                  <div className="grid grid-cols-3 gap-2 py-2 bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
                     <div>
-                      <span className="text-[9px] uppercase font-bold text-slate-400 block">Sold</span>
-                      <span className="text-sm font-black text-emerald-400 font-mono">{s.soldCount}</span>
+                      <span className="text-[9px] uppercase font-bold text-[#475569] block">Sold</span>
+                      <span className="text-sm font-black text-emerald-700 font-mono">{s.soldCount}</span>
                     </div>
                     <div>
-                      <span className="text-[9px] uppercase font-bold text-slate-400 block">Unsold</span>
-                      <span className="text-sm font-black text-rose-400 font-mono">{s.unsoldCount}</span>
+                      <span className="text-[9px] uppercase font-bold text-[#475569] block">Unsold</span>
+                      <span className="text-sm font-black text-rose-600 font-mono">{s.unsoldCount}</span>
                     </div>
                     <div>
-                      <span className="text-[9px] uppercase font-bold text-slate-400 block">Total Spent</span>
-                      <span className="text-sm font-black text-white font-mono">
+                      <span className="text-[9px] uppercase font-bold text-[#475569] block">Total Spent</span>
+                      <span className="text-sm font-black text-[#0B1437] font-mono">
                         ₹{(s.totalSpentLakhs / 100).toFixed(1)} Cr
                       </span>
                     </div>
@@ -640,7 +640,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
 
                   {/* Participating Teams Badges */}
                   <div className="mt-3">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+                    <span className="text-[10px] font-bold text-[#475569] uppercase tracking-wider block mb-1.5">
                       Participating Franchises ({s.participatingTeams.length})
                     </span>
                     <div className="flex flex-wrap gap-1.5 items-center">
@@ -648,7 +648,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                         <FranchiseLogo key={code} code={code} size="xs" />
                       ))}
                       {s.participatingTeams.length > 8 && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-[#475569] border border-slate-200">
                           +{s.participatingTeams.length - 8}
                         </span>
                       )}
@@ -657,11 +657,11 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                 </div>
 
                 {/* Footer action */}
-                <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-slate-400 truncate max-w-[200px]">
+                <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+                  <span className="text-[11px] text-[#475569] truncate max-w-[200px]">
                     {s.lastActionMessage}
                   </span>
-                  <span className="text-amber-400 font-black flex items-center gap-1 group-hover:translate-x-0.5 transition shrink-0">
+                  <span className="text-[#8A6518] font-black flex items-center gap-1 group-hover:translate-x-0.5 transition shrink-0">
                     <span>Inspect Drill-Down</span>
                     <span>→</span>
                   </span>
@@ -678,33 +678,33 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
   // 2. DETAILED AUCTION HISTORY VIEW (DRILL-DOWN ON CLICK)
   // -------------------------------------------------------------
   return (
-    <div className="space-y-6 animate-in fade-in">
+    <div className="space-y-6 animate-in fade-in text-[#0B1437]">
       {/* Top Navigation & Action Banner */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border-2 border-[#DFC98E] rounded-2xl p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <button
             onClick={() => {
               setSelectedRoomCode(null);
               setRoomState(null);
             }}
-            className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1.5 mb-2 transition cursor-pointer"
+            className="text-xs font-bold text-[#8A6518] hover:text-[#6B4D10] flex items-center gap-1.5 mb-2 transition cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>← Back to Sessions Directory</span>
           </button>
 
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
               Conducted Auction Report
             </span>
-            <span className="text-xs text-slate-300 font-mono font-bold">
+            <span className="text-xs text-[#475569] font-mono font-bold">
               Room: {selectedRoomCode}
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0B1437] tracking-tight flex items-center gap-2">
             <span>Official Auction Outcomes & Historical Register</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#475569] mt-0.5">
             Full audit log of hammer events, winning prices, passed stars, and team-wise rosters.
           </p>
         </div>
@@ -714,7 +714,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
           <button
             onClick={handleExportExcel}
             disabled={!roomState}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition cursor-pointer"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
             title="Download multi-sheet Excel spreadsheet with squads, sold, and unsold players"
           >
             <FileSpreadsheet className="w-4 h-4" />
@@ -724,7 +724,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
           <button
             onClick={handleExportCSV}
             disabled={!roomState}
-            className="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition cursor-pointer"
+            className="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
             title="Download Final Squads CSV"
           >
             <Download className="w-3.5 h-3.5" />
@@ -733,7 +733,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
 
           <Link
             href={`/room/${selectedRoomCode}/arena`}
-            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1 shadow transition cursor-pointer"
+            className="ipl-gold-gradient border border-[#C59B38] hover:brightness-105 text-[#0B1437] font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1 shadow-sm transition cursor-pointer"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Live Stage</span>
@@ -742,7 +742,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
       </div>
 
       {errorMsg && (
-        <div className="p-4 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-300 text-xs font-bold text-center">
+        <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold text-center">
           {errorMsg}
         </div>
       )}
@@ -750,62 +750,62 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
       {/* Summary KPI Cards */}
       {roomState && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Auction Bought Stars</span>
-            <span className="text-xl font-black text-emerald-400 font-mono mt-0.5 block">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+            <span className="text-[10px] font-bold text-[#475569] uppercase block">Auction Bought Stars</span>
+            <span className="text-xl font-black text-emerald-700 font-mono mt-0.5 block">
               {soldPlayers.length} Players
             </span>
-            <span className="text-[10px] text-slate-500">Acquired across 10 tables</span>
+            <span className="text-[10px] text-[#475569]">Acquired across 10 tables</span>
           </div>
 
-          <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Total Spent in Auction</span>
-            <span className="text-xl font-black text-white font-mono mt-0.5 block">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+            <span className="text-[10px] font-bold text-[#475569] uppercase block">Total Spent in Auction</span>
+            <span className="text-xl font-black text-[#0B1437] font-mono mt-0.5 block">
               ₹{(totalSpentLakhs / 100).toFixed(2)} Cr
             </span>
-            <span className="text-[10px] text-slate-500">Live auction expenditure</span>
+            <span className="text-[10px] text-[#475569]">Live auction expenditure</span>
           </div>
 
-          <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Passed Unsold</span>
-            <span className="text-xl font-black text-rose-400 font-mono mt-0.5 block">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+            <span className="text-[10px] font-bold text-[#475569] uppercase block">Passed Unsold</span>
+            <span className="text-xl font-black text-rose-600 font-mono mt-0.5 block">
               {unsoldPlayers.length} Stars
             </span>
-            <span className="text-[10px] text-slate-500">Eligible for accelerated round</span>
+            <span className="text-[10px] text-[#475569]">Eligible for accelerated round</span>
           </div>
 
-          <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Top Auction Pick</span>
+          <div className="bg-white border border-[#DFC98E] rounded-xl p-3.5 shadow-sm">
+            <span className="text-[10px] font-bold text-[#475569] uppercase block">Top Auction Pick</span>
             {soldPlayers.length > 0 ? (
               (() => {
                 const top = [...soldPlayers].sort((a, b) => (b.soldAmount || 0) - (a.soldAmount || 0))[0];
                 return (
                   <div>
-                    <span className="text-sm font-black text-amber-400 truncate block mt-0.5">
+                    <span className="text-sm font-black text-[#8A6518] truncate block mt-0.5">
                       {top.name} ({top.soldTo})
                     </span>
-                    <span className="text-[11px] font-mono text-emerald-400 font-bold">
+                    <span className="text-[11px] font-mono text-emerald-700 font-bold">
                       ₹{((top.soldAmount || 0) / 100).toFixed(2)} Cr
                     </span>
                   </div>
                 );
               })()
             ) : (
-              <span className="text-xs text-slate-500 mt-1 block">None yet</span>
+              <span className="text-xs text-[#475569] mt-1 block">None yet</span>
             )}
           </div>
         </div>
       )}
 
       {/* Main Tab Controls (4 Drill-Down Views) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button
             onClick={() => setActiveTab('CHRONO')}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer whitespace-nowrap ${
               activeTab === 'CHRONO'
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
+                ? 'ipl-gold-gradient border border-[#C59B38] text-[#0B1437] shadow-sm'
+                : 'bg-white hover:bg-slate-100 text-[#0B1437] border border-slate-200'
             }`}
           >
             <ListOrdered className="w-3.5 h-3.5" />
@@ -816,8 +816,8 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
             onClick={() => setActiveTab('SOLD')}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer whitespace-nowrap ${
               activeTab === 'SOLD'
-                ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'bg-white hover:bg-slate-100 text-[#0B1437] border border-slate-200'
             }`}
           >
             <Gavel className="w-3.5 h-3.5" />
@@ -828,8 +828,8 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
             onClick={() => setActiveTab('UNSOLD')}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer whitespace-nowrap ${
               activeTab === 'UNSOLD'
-                ? 'bg-rose-500 text-slate-950 shadow-md shadow-rose-500/20'
-                : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
+                ? 'bg-rose-600 text-white shadow-sm'
+                : 'bg-white hover:bg-slate-100 text-[#0B1437] border border-slate-200'
             }`}
           >
             <XCircle className="w-3.5 h-3.5" />
@@ -840,8 +840,8 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
             onClick={() => setActiveTab('SQUADS')}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer whitespace-nowrap ${
               activeTab === 'SQUADS'
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-white hover:bg-slate-100 text-[#0B1437] border border-slate-200'
             }`}
           >
             <Shield className="w-3.5 h-3.5" />
@@ -851,13 +851,13 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
 
         {/* Global Search Input within Report */}
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search star, role, team..."
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+            className="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#0B1437] placeholder-slate-400 focus:outline-none focus:border-[#C59B38] transition"
           />
         </div>
       </div>
@@ -865,14 +865,14 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
       {/* ---------------- TAB 1: COMPLETE CHRONOLOGICAL AUCTION LOG ---------------- */}
       {activeTab === 'CHRONO' && (
         <div className="space-y-3">
-          <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex items-center justify-between text-xs text-slate-400">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between text-xs text-[#475569] shadow-sm">
             <span>
-              Showing sequential order of all <strong>{chronologicalLog.length}</strong> players brought to the hammer.
+              Showing sequential order of all <strong className="text-[#0B1437]">{chronologicalLog.length}</strong> players brought to the hammer.
             </span>
           </div>
 
           {chronologicalLog.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 bg-slate-900/40 rounded-2xl border border-slate-800">
+            <div className="text-center py-12 text-[#475569] bg-white rounded-2xl border border-slate-200">
               No auction events logged in this session yet.
             </div>
           ) : (
@@ -892,18 +892,18 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                   return (
                     <div
                       key={log.id}
-                      className="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3 text-xs"
+                      className="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 text-xs shadow-sm"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="w-6 h-6 rounded-lg bg-slate-950 font-mono font-bold text-[11px] text-slate-400 flex items-center justify-center border border-slate-800 shrink-0">
+                        <span className="w-6 h-6 rounded-lg bg-slate-100 font-mono font-bold text-[11px] text-[#475569] flex items-center justify-center border border-slate-200 shrink-0">
                           #{log.order}
                         </span>
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-white text-sm">{log.name}</span>
-                            {log.isOverseas && <Plane className="w-3 h-3 text-blue-400" />}
+                            <span className="font-bold text-[#0B1437] text-sm">{log.name}</span>
+                            {log.isOverseas && <Plane className="w-3 h-3 text-blue-600" />}
                           </div>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[10px] text-[#475569]">
                             {log.role} • Base: ₹{((log.basePrice || 20) / 100).toFixed(2)} Cr
                           </span>
                         </div>
@@ -913,15 +913,15 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                         {log.status === 'SOLD' && franchise ? (
                           <div className="flex items-center gap-2">
                             <FranchiseLogo code={franchise.code} size="xs" />
-                            <span className="font-mono font-black text-sm text-emerald-400">
+                            <span className="font-mono font-black text-sm text-emerald-700">
                               ₹{((log.soldAmount || 0) / 100).toFixed(2)} Cr
                             </span>
-                            <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 text-[9px] font-bold px-1.5 py-0.2 rounded uppercase">
+                            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold px-1.5 py-0.2 rounded uppercase">
                               SOLD
                             </span>
                           </div>
                         ) : (
-                          <span className="bg-rose-950 text-rose-400 border border-rose-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                          <span className="bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
                             UNSOLD
                           </span>
                         )}
@@ -938,7 +938,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
       {activeTab === 'SOLD' && (
         <div className="space-y-3">
           {soldPlayers.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 bg-slate-900/40 rounded-2xl border border-slate-800">
+            <div className="text-center py-12 text-[#475569] bg-white rounded-2xl border border-slate-200">
               No players sold in this session yet.
             </div>
           ) : (
@@ -958,7 +958,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                   return (
                     <div
                       key={p.id}
-                      className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 relative overflow-hidden"
+                      className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 relative overflow-hidden shadow-sm"
                     >
                       {franchise && (
                         <div
@@ -968,24 +968,24 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                       )}
                       <div className="pl-2">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-white text-sm">{p.name}</span>
+                          <span className="font-bold text-[#0B1437] text-sm">{p.name}</span>
                           {franchise && (
                             <FranchiseLogo code={franchise.code} size="xs" />
                           )}
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                        <div className="flex items-center gap-2 text-[10px] text-[#475569] mt-0.5">
                           <span>{p.role}</span>
                           <span>•</span>
                           <span>{p.country}</span>
-                          {p.isOverseas && <Plane className="w-3 h-3 text-blue-400" />}
+                          {p.isOverseas && <Plane className="w-3 h-3 text-blue-600" />}
                         </div>
                       </div>
 
-                      <div className="pl-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                        <span className="text-[10px] text-slate-500">
+                      <div className="pl-2 pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+                        <span className="text-[10px] text-[#475569]">
                           Base: ₹{((p.basePrice || 20) / 100).toFixed(2)} Cr
                         </span>
-                        <span className="font-mono font-black text-emerald-400 text-sm">
+                        <span className="font-mono font-black text-emerald-700 text-sm">
                           ₹{((p.soldAmount || 0) / 100).toFixed(2)} Cr
                         </span>
                       </div>
@@ -1001,7 +1001,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
       {activeTab === 'UNSOLD' && (
         <div className="space-y-3">
           {unsoldPlayers.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 bg-slate-900/40 rounded-2xl border border-slate-800">
+            <div className="text-center py-12 text-[#475569] bg-white rounded-2xl border border-slate-200">
               No unsold players recorded in this session.
             </div>
           ) : (
@@ -1019,21 +1019,21 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                 .map((p) => (
                   <div
                     key={p.id}
-                    className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between text-xs"
+                    className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between text-xs shadow-sm"
                   >
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-white text-sm">{p.name}</span>
-                        {p.isOverseas && <Plane className="w-3 h-3 text-blue-400" />}
+                        <span className="font-bold text-[#0B1437] text-sm">{p.name}</span>
+                        {p.isOverseas && <Plane className="w-3 h-3 text-blue-600" />}
                       </div>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-[#475569]">
                         {p.role} • {p.country} • Set: {p.set || 'Accelerated'}
                       </span>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-rose-400 font-bold block text-xs">UNSOLD</span>
-                      <span className="text-[10px] text-slate-500 font-mono">
+                      <span className="text-rose-600 font-bold block text-xs">UNSOLD</span>
+                      <span className="text-[10px] text-[#475569] font-mono">
                         Base: ₹{((p.basePrice || 20) / 100).toFixed(2)} Cr
                       </span>
                     </div>
@@ -1053,8 +1053,8 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
               onClick={() => setSelectedFranchise('ALL')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                 selectedFranchise === 'ALL'
-                  ? 'bg-amber-500 text-slate-950 font-black'
-                  : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white'
+                  ? 'ipl-gold-gradient border border-[#C59B38] text-[#0B1437] font-black shadow-sm'
+                  : 'bg-white border border-slate-200 text-[#0B1437] hover:bg-slate-100'
               }`}
             >
               All 10 Franchises
@@ -1065,11 +1065,11 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                 onClick={() => setSelectedFranchise(f.code)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap border ${
                   selectedFranchise === f.code
-                    ? 'ring-2 text-white'
-                    : 'bg-slate-900/80 border-slate-800 text-slate-300'
+                    ? 'ring-2 text-[#0B1437]'
+                    : 'bg-white border-slate-200 text-[#475569] hover:text-[#0B1437]'
                 }`}
                 style={{
-                  backgroundColor: selectedFranchise === f.code ? `${f.primaryColor}30` : undefined,
+                  backgroundColor: selectedFranchise === f.code ? `${f.primaryColor}20` : undefined,
                   borderColor: selectedFranchise === f.code ? f.primaryColor : undefined,
                 }}
               >
@@ -1119,7 +1119,7 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
               return (
                 <div
                   key={f.code}
-                  className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between gap-3 relative overflow-hidden"
+                  className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 relative overflow-hidden"
                 >
                   <div
                     className="absolute left-0 top-0 bottom-0 w-2"
@@ -1127,22 +1127,22 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                   />
 
                   {/* Team Header */}
-                  <div className="pl-2 flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div className="pl-2 flex items-center justify-between border-b border-slate-200 pb-3">
                     <div className="flex items-center gap-2.5">
                       <FranchiseLogo code={f.code} size="md" className="shadow" />
                       <div>
-                        <h3 className="font-black text-sm text-white">{f.name}</h3>
-                        <div className="flex items-center gap-2 text-[10px] text-slate-400">
-                          <span>Squad: <strong className="text-white">{totalSquadCount}/25</strong></span>
+                        <h3 className="font-black text-sm text-[#0B1437]">{f.name}</h3>
+                        <div className="flex items-center gap-2 text-[10px] text-[#475569]">
+                          <span>Squad: <strong className="text-[#0B1437]">{totalSquadCount}/25</strong></span>
                           <span>•</span>
-                          <span>Overseas: <strong className="text-amber-400">{totalOverseasCount}/8</strong></span>
+                          <span>Overseas: <strong className="text-[#8A6518]">{totalOverseasCount}/8</strong></span>
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">Purse Left</span>
-                      <span className="font-mono font-black text-emerald-400 text-sm">
+                      <span className="text-[10px] text-[#475569] block uppercase font-bold">Purse Left</span>
+                      <span className="font-mono font-black text-emerald-700 text-sm">
                         {formatIndianCurrency(teamState?.remainingPurse ?? 0)}
                       </span>
                     </div>
@@ -1150,24 +1150,24 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
 
                   {/* Newly Bought in Live Auction */}
                   <div className="pl-2 space-y-1.5">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">
                       Newly Bought in Auction ({bought.length})
                     </span>
                     {bought.length === 0 ? (
-                      <p className="text-[11px] text-slate-500 italic py-1">No players bought in live auction yet.</p>
+                      <p className="text-[11px] text-[#475569] italic py-1">No players bought in live auction yet.</p>
                     ) : (
                       <div className="space-y-1">
                         {bought.map((p) => (
                           <div
                             key={p.id}
-                            className="bg-slate-950/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs"
+                            className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs"
                           >
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-slate-200">{p.name}</span>
-                              <span className="text-[9px] text-slate-500 uppercase">({p.role})</span>
-                              {p.isOverseas && <Plane className="w-3 h-3 text-blue-400" />}
+                              <span className="font-bold text-[#0B1437]">{p.name}</span>
+                              <span className="text-[9px] text-[#475569] uppercase">({p.role})</span>
+                              {p.isOverseas && <Plane className="w-3 h-3 text-blue-600" />}
                             </div>
-                            <span className="font-mono font-black text-emerald-400 text-xs">
+                            <span className="font-mono font-black text-emerald-700 text-xs">
                               ₹{((p.soldAmount || 0) / 100).toFixed(2)} Cr
                             </span>
                           </div>
@@ -1177,17 +1177,17 @@ export const ConductedAuctionsReport: React.FC<ConductedAuctionsReportProps> = (
                   </div>
 
                   {/* Pre-Retained Stars */}
-                  <div className="pl-2 space-y-1.5 pt-2 border-t border-slate-800/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-blue-400 block">
+                  <div className="pl-2 space-y-1.5 pt-2 border-t border-slate-200">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 block">
                       Pre-Retained Stars ({retained.length})
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {retained.map((p) => (
                         <span
                           key={p.id}
-                          className="bg-slate-950 px-2 py-0.5 rounded text-[10px] text-slate-300 border border-slate-800 font-medium"
+                          className="bg-slate-50 px-2 py-0.5 rounded text-[10px] text-[#0B1437] border border-slate-200 font-medium"
                         >
-                          {p.name} <span className="text-slate-500">({p.role})</span>
+                          {p.name} <span className="text-[#475569]">({p.role})</span>
                         </span>
                       ))}
                     </div>
